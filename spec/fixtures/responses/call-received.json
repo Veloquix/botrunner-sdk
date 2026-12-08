@@ -1,0 +1,83 @@
+{
+  "conversationId": "00000000-0000-0000-0000-000000000001",
+  "actions": [
+    {
+      "type": "Talk",
+      "message": "Thanks for calling Dr. Seda.",
+      "spokenMessage": "Thanks for calling Dr. say-duh.",
+      "usesSSML": false,
+      "languageCode": "en-US",
+      "channelType": "Phone",
+      "canRecord": true,
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "greeting"
+    },
+    {
+      "type": "AskQuestion",
+      "message": "How can we help?",
+      "usesSSML": false,
+      "sensitive": false,
+      "languageCode": "en-US",
+      "channelType": "Phone",
+      "voiceChannelOverrides": {
+        "silenceTimeoutInMilliseconds": 6000,
+        "segmentationSilenceTimeoutInMilliseconds": 800
+      },
+      "canRecord": true,
+      "canRecordResponse": true,
+      "processOnHangup": false,
+      "allowInterruption": true,
+      "allowOmnichannel": false,
+      "allowedInputs": [
+        {
+          "type": "DTMFInput",
+          "allowedEntries": [
+            {
+              "key": "1",
+              "keywords": [
+                "appointment",
+                "booking"
+              ]
+            },
+            {
+              "key": "2",
+              "keywords": [
+                "billing"
+              ]
+            }
+          ],
+          "voiceAndDTMFUsage": "BothAllowed"
+        },
+        {
+          "type": "OtherInputs",
+          "allowIDontKnow": false,
+          "allowHelp": true,
+          "allowWait": true,
+          "maxWaitInMinutes": 2,
+          "onWaitMessage": "Take your time.",
+          "onWaitEndedMessage": "Are you still there?"
+        }
+      ],
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "ask-reason"
+    }
+  ],
+  "dataUpdates": [
+    {
+      "type": "SetVariables",
+      "variables": {
+        "greeted": {
+          "value": "yes",
+          "isSensitive": false,
+          "availableToAgent": false
+        }
+      }
+    },
+    {
+      "type": "AddTags",
+      "tags": [
+        "inbound"
+      ]
+    }
+  ]
+}

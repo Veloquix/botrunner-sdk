@@ -1,0 +1,49 @@
+{
+  "name": "@veloquix/botrunner-express",
+  "version": "0.0.0-local",
+  "description": "Express adapter for the Veloquix BotRunner SDK.",
+  "keywords": [
+    "veloquix",
+    "botrunner",
+    "express"
+  ],
+  "author": "Veloquix",
+  "license": "MIT",
+  "homepage": "https://code.veloquix.com/Veloquix/botrunner-sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://code.veloquix.com/Veloquix/botrunner-sdk",
+    "directory": "npm/packages/botrunner-express"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@veloquix/botrunner": "0.0.0-local"
+  },
+  "peerDependencies": {
+    "express": "^4.17.0 || ^5.0.0"
+  }
+}

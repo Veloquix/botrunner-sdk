@@ -1,0 +1,458 @@
+{
+  "conversationId": "00000000-0000-0000-0000-000000000001",
+  "actions": [
+    {
+      "type": "Talk",
+      "message": "Hello.",
+      "usesSSML": true,
+      "languageCode": "fr-FR",
+      "channelType": "SMS",
+      "voice": "voice-1",
+      "canRecord": true,
+      "connectionId": "00000000-0000-0000-0000-000000000003",
+      "name": "say"
+    },
+    {
+      "type": "PlayAudio",
+      "audioAsBase64": "AAECA/r7/P0=",
+      "format": "Raw16bit8kPCM",
+      "repeatCount": 2,
+      "channelType": "Phone",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "play"
+    },
+    {
+      "type": "SendDTMF",
+      "keys": "1#",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "keys"
+    },
+    {
+      "type": "SendSMS",
+      "toNumber": "+15550001111",
+      "message": "Your code is 1234.",
+      "name": "text"
+    },
+    {
+      "type": "NLPAnalysis",
+      "text": "I want to cancel",
+      "instructions": "Why are they calling?",
+      "intents": [
+        {
+          "name": "cancel",
+          "description": "Wants to cancel"
+        }
+      ],
+      "entities": [
+        {
+          "name": "reason",
+          "dataType": "string",
+          "allowedValues": [
+            "price",
+            "moving"
+          ],
+          "required": false
+        }
+      ],
+      "sensitive": true,
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "analyze"
+    },
+    {
+      "type": "LLMHandling",
+      "chatName": "booking",
+      "channelType": "Phone",
+      "systemPrompt": {
+        "type": "SystemPrompt",
+        "topic": "Book an appointment for the caller.",
+        "role": "A friendly scheduler.",
+        "documentation": {
+          "type": "Documentation",
+          "rawText": "We are open 9 to 5 on weekdays."
+        },
+        "allowedTools": [
+          {
+            "type": "RequestInput",
+            "name": "RequestInput",
+            "description": "Ask the user a question and wait for their reply."
+          },
+          {
+            "type": "RAG",
+            "collectionName": "policies",
+            "searchTags": [
+              "office"
+            ],
+            "name": "policies",
+            "description": "Search office policies."
+          },
+          {
+            "type": "FunctionCall",
+            "parameters": [
+              {
+                "dataType": "string",
+                "name": "day",
+                "description": "The day to search"
+              }
+            ],
+            "responseDescription": "The open slots.",
+            "responseValues": [
+              {
+                "dataType": "string",
+                "name": "slots",
+                "description": "Comma-separated times"
+              }
+            ],
+            "name": "findSlots",
+            "description": "Finds open appointment slots."
+          }
+        ],
+        "expectedOutcomes": [
+          {
+            "code": "BOOKED",
+            "name": "Booked",
+            "description": "An appointment was booked.",
+            "data": {
+              "type": "KVPsOutcomeData",
+              "kvPs": [
+                {
+                  "name": "day",
+                  "description": "The day"
+                },
+                {
+                  "name": "time",
+                  "description": "The time"
+                }
+              ]
+            }
+          },
+          {
+            "code": "MESSAGE",
+            "name": "Message",
+            "description": "The caller left a message.",
+            "data": {
+              "type": "StringOutcomeData",
+              "howToPopulate": "The message, word for word."
+            }
+          },
+          {
+            "code": "TICKET",
+            "name": "Ticket",
+            "description": "A ticket is needed.",
+            "data": {
+              "type": "JSONOutcomeData",
+              "properties": [
+                {
+                  "dataType": "string",
+                  "name": "priority",
+                  "description": "low or high"
+                }
+              ]
+            }
+          },
+          {
+            "code": "RAW",
+            "name": "Raw",
+            "description": "Raw JSON.",
+            "data": {
+              "type": "JSONOutcomeData",
+              "schema": "{\"type\":\"object\"}",
+              "properties": []
+            }
+          }
+        ],
+        "providedProperties": [
+          {
+            "name": "callerName",
+            "description": "Dana"
+          }
+        ],
+        "maxSeconds": 60,
+        "maxTotalRounds": 10,
+        "maxInteractiveRounds": 4
+      },
+      "initialMessage": "I need an appointment",
+      "maxRounds": 8,
+      "sensitive": true,
+      "allowOmnichannel": true,
+      "regexReplacements": [
+        {
+          "regex": "Dr\\. Seda",
+          "replacement": "Dr. Seda"
+        }
+      ],
+      "spokenRegexReplacements": [
+        {
+          "regex": "Seda",
+          "replacement": "say-duh"
+        }
+      ],
+      "voice": "voice-2",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "chat"
+    },
+    {
+      "type": "LLMOnePass",
+      "chatName": "",
+      "systemPrompt": {
+        "type": "SystemPromptFile",
+        "path": "prompts/support.json",
+        "documentation": {
+          "type": "DocumentationFile",
+          "path": "docs/returns.md"
+        },
+        "allowedTools": [],
+        "expectedOutcomes": [],
+        "providedProperties": [],
+        "maxSeconds": 35,
+        "maxTotalRounds": 12,
+        "maxInteractiveRounds": 5
+      },
+      "input": "Tuesday at 3",
+      "maxRounds": 3,
+      "sensitive": false,
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "one-pass"
+    },
+    {
+      "type": "LLMToolResults",
+      "chatName": "booking",
+      "results": [
+        {
+          "name": "findSlots",
+          "values": {
+            "slots": "15:00,16:00"
+          }
+        },
+        {
+          "name": "lookup",
+          "values": {},
+          "error": "not found"
+        }
+      ],
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "tool-results"
+    },
+    {
+      "type": "BackgroundListener",
+      "languageCode": "en-US",
+      "triggers": [
+        {
+          "type": "KeywordTrigger",
+          "keywords": [
+            "agent",
+            "representative"
+          ],
+          "name": "listen"
+        }
+      ],
+      "stopListeningOnTrigger": true,
+      "interruptCurrentStep": false,
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "listen"
+    },
+    {
+      "type": "BackgroundListener",
+      "languageCode": "en-US",
+      "triggers": [
+        {
+          "type": "DTMFTrigger",
+          "key": "0",
+          "name": "zero"
+        }
+      ],
+      "stopListeningOnTrigger": false,
+      "interruptCurrentStep": true,
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "listen-key"
+    },
+    {
+      "type": "StopListener",
+      "listenerName": "listen",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "stop-listening"
+    },
+    {
+      "type": "DialConnection",
+      "to": "+15554440002",
+      "asOtherConnection": true,
+      "timeout": 20,
+      "useAMD": false,
+      "name": "dial"
+    },
+    {
+      "type": "DialSkill",
+      "skillIdentifier": "00000000-0000-0000-0000-000000000000",
+      "skillName": "reception",
+      "timeout": 25,
+      "asOtherConnection": true,
+      "useQueue": true,
+      "name": "dial-skill"
+    },
+    {
+      "type": "OutboundDial",
+      "to": "+15551230001",
+      "from": "+15559870000",
+      "timeout": 15,
+      "useAMD": true,
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "call-out"
+    },
+    {
+      "type": "Connect",
+      "conversationStrategy": {
+        "type": "TransferConversationStrategy"
+      },
+      "strategy": "KeepAliveForUser",
+      "name": "connect"
+    },
+    {
+      "type": "Connect",
+      "conversationStrategy": {
+        "type": "TranslationConversationStrategy",
+        "userLanguage": "en-US",
+        "agentLanguage": "es-MX",
+        "originalVoiceLevel": 0.2,
+        "reportUtterances": false,
+        "maxWordsPerBatch": 14,
+        "sensitive": false
+      },
+      "strategy": "EndOnHangup",
+      "name": "connect-translated"
+    },
+    {
+      "type": "CloseConnection",
+      "connectionId": "00000000-0000-0000-0000-000000000003",
+      "name": "close-agent"
+    },
+    {
+      "type": "CloseChannel",
+      "channel": "SMS",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "close-sms"
+    },
+    {
+      "type": "ClearAudio",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "clear"
+    },
+    {
+      "type": "EnterQueue",
+      "queueId": "00000000-0000-0000-0000-000000000080",
+      "updateEverySeconds": 30,
+      "giveUpWhenNobodyOnShiftSeconds": 60,
+      "closeStrategy": "KeepAlive",
+      "offerCallback": true,
+      "callbackPrompts": {
+        "offer": "Want a callback in {minutes} minutes?"
+      },
+      "name": "queue"
+    },
+    {
+      "type": "LeaveQueue",
+      "name": "leave-queue"
+    },
+    {
+      "type": "RequestCallback",
+      "number": "+15551230001",
+      "name": "callback"
+    },
+    {
+      "type": "TransferToBot",
+      "applicationId": "00000000-0000-0000-0000-000000000061",
+      "reason": "billing question",
+      "timeout": 10,
+      "name": "transfer"
+    },
+    {
+      "type": "RecordMessage",
+      "skillId": "00000000-0000-0000-0000-000000000099",
+      "maxSeconds": 90,
+      "languageCode": "en-US",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "voicemail"
+    },
+    {
+      "type": "Ask",
+      "output": {
+        "type": "AudioOutput",
+        "base64": "AAECA/r7/P0=",
+        "format": "Raw16bit8kPCM",
+        "repeatCount": 1
+      },
+      "languageCode": "en-US",
+      "channelType": "Phone",
+      "smsChannelOverrides": {
+        "silenceTimeoutInSeconds": 120,
+        "segmentationSilenceInSeconds": 5
+      },
+      "canRecord": true,
+      "canRecordResponse": true,
+      "processOnHangup": false,
+      "allowInterruption": true,
+      "allowOmnichannel": false,
+      "allowedInputs": [
+        {
+          "type": "NumericInput",
+          "minLength": 4,
+          "maxLength": 6,
+          "allowDecimal": true,
+          "regexValidation": "^\\d+$",
+          "finishDTMFKey": "#",
+          "voiceAndDTMFUsage": "DTMFAllowed"
+        },
+        {
+          "type": "StringInput",
+          "minLength": 1,
+          "maxLength": 50,
+          "voiceAndDTMFUsage": "VoiceAllowed"
+        },
+        {
+          "type": "YesNoInput",
+          "voiceAndDTMFUsage": "BothAllowed"
+        },
+        {
+          "type": "OtherInputs",
+          "allowIDontKnow": true,
+          "allowHelp": false,
+          "allowWait": false,
+          "maxWaitInMinutes": 0
+        },
+        {
+          "type": "WebchatYesNoInput",
+          "yesLabel": "Sí",
+          "noLabel": "No"
+        },
+        {
+          "type": "WebchatDateInput",
+          "minimum": "2026-01-01",
+          "maximum": "2026-12-31"
+        },
+        {
+          "type": "WebchatTimeInput",
+          "minimum": "09:00:00",
+          "maximum": "17:30:00",
+          "stepSeconds": 900
+        },
+        {
+          "type": "WebchatEmailInput"
+        },
+        {
+          "type": "WebchatPhoneNumberInput"
+        },
+        {
+          "type": "WebchatCallInInput",
+          "numberToCall": "+15559870000",
+          "instructions": "Keep this chat open."
+        }
+      ],
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "ask-audio"
+    },
+    {
+      "type": "EndConversation",
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "goodbye"
+    }
+  ],
+  "dataUpdates": []
+}

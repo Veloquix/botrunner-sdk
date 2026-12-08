@@ -1,0 +1,169 @@
+[
+  {
+    "text": "32284",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1984-03-22"
+  },
+  {
+    "text": "03221984",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1984-03-22"
+  },
+  {
+    "text": "3221984",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1984-03-22"
+  },
+  {
+    "text": "121402",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2002-12-14"
+  },
+  {
+    "text": "11587",
+    "latest": "2026-06-15",
+    "result": "Indeterminate",
+    "date": "1987-01-15",
+    "alternate": "1987-11-05"
+  },
+  {
+    "text": "144199",
+    "latest": "2026-06-15",
+    "result": "Unparseable"
+  },
+  {
+    "text": "1/2/2003",
+    "latest": "2026-06-15",
+    "result": "Unparseable"
+  },
+  {
+    "text": "",
+    "latest": "2026-06-15",
+    "result": "Unparseable"
+  },
+  {
+    "text": "  3 22 84 ",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1984-03-22"
+  },
+  {
+    "text": "0229200",
+    "latest": "2026-06-15",
+    "result": "Unparseable"
+  },
+  {
+    "text": "02292000",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2000-02-29"
+  },
+  {
+    "text": "022900",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2000-02-29"
+  },
+  {
+    "text": "22900",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2000-02-29"
+  },
+  {
+    "text": "22928",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1928-02-29"
+  },
+  {
+    "text": "61526",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2026-06-15"
+  },
+  {
+    "text": "61626",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1926-06-16"
+  },
+  {
+    "text": "123199",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1999-12-31"
+  },
+  {
+    "text": "13199",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "1999-01-31"
+  },
+  {
+    "text": "99",
+    "latest": "2026-06-15",
+    "result": "Unparseable"
+  },
+  {
+    "text": "123456789",
+    "latest": "2026-06-15",
+    "result": "Unparseable"
+  },
+  {
+    "text": "1111",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2011-01-01"
+  },
+  {
+    "text": "1112111",
+    "latest": "2026-06-15",
+    "result": "Unparseable"
+  },
+  {
+    "text": "010100",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2000-01-01"
+  },
+  {
+    "text": "12345",
+    "latest": "2026-06-15",
+    "result": "Indeterminate",
+    "date": "1945-01-23",
+    "alternate": "1945-12-03"
+  },
+  {
+    "text": "043026",
+    "latest": "2026-06-15",
+    "result": "Resolved",
+    "date": "2026-04-30"
+  },
+  {
+    "text": "070430",
+    "earliest": "2026-01-01",
+    "latest": "2031-12-31",
+    "result": "Resolved",
+    "date": "2030-07-04"
+  },
+  {
+    "text": "7430",
+    "earliest": "2026-01-01",
+    "latest": "2031-12-31",
+    "result": "Resolved",
+    "date": "2030-07-04"
+  },
+  {
+    "text": "11529",
+    "earliest": "2026-01-01",
+    "latest": "2031-12-31",
+    "result": "Indeterminate",
+    "date": "2029-01-15",
+    "alternate": "2029-11-05"
+  }
+]

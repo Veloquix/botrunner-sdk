@@ -1,0 +1,168 @@
+{
+  "conversationId": "00000000-0000-0000-0000-000000000001",
+  "connectionId": "00000000-0000-0000-0000-000000000002",
+  "currentChannels": {
+    "chat": {
+      "origin": "https://shop.example.test",
+      "channelStarted": "2026-06-15T14:01:00+00:00"
+    }
+  },
+  "primaryConnection": {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "channels": {
+      "chat": {
+        "origin": "https://shop.example.test",
+        "channelStarted": "2026-06-15T14:01:00+00:00"
+      }
+    }
+  },
+  "variables": {
+    "CurrentLanguage": {
+      "value": "es-MX",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "FailureCount": {
+      "value": "2",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "ExpectedContacts": {
+      "value": "+15551230001",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "customer.tier": {
+      "value": "gold",
+      "isSensitive": false,
+      "availableToAgent": true
+    },
+    "pin": {
+      "value": "1234",
+      "isSensitive": true,
+      "availableToAgent": false
+    },
+    "scratch": {
+      "value": "remove me",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "order": {
+      "value": "{\"id\":42,\"items\":[\"tea\",\"cups\"]}",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "user.verified": {
+      "value": "true",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "user.id": {
+      "value": "u-77",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "user.name": {
+      "value": "Dana Reyes",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "user.email": {
+      "value": "dana@example.test",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "user.attr.accountId": {
+      "value": "A-17",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "omni.channel": {
+      "value": "webchat",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "omni.from": {
+      "value": "chat-123",
+      "isSensitive": false,
+      "availableToAgent": false
+    },
+    "omni.url": {
+      "value": "https://shop.example.test/help",
+      "isSensitive": false,
+      "availableToAgent": false
+    }
+  },
+  "transcript": [
+    {
+      "connectionId": "00000000-0000-0000-0000-000000000002",
+      "channelType": "Chat",
+      "action": "ask-name",
+      "languageCode": "es-MX",
+      "text": "¿Cómo te llamas?",
+      "speaker": "Bot",
+      "timestamp": "2026-06-15T14:01:00Z"
+    },
+    {
+      "connectionId": "00000000-0000-0000-0000-000000000002",
+      "channelType": "Chat",
+      "action": "ask-name",
+      "languageCode": "es-MX",
+      "text": "Dana",
+      "parseInfo": "StringAnswerReceived",
+      "speaker": "User",
+      "timestamp": "2026-06-15T14:02:00Z"
+    }
+  ],
+  "isActive": true,
+  "tags": [
+    "billing",
+    "billing",
+    "vip"
+  ],
+  "lastAction": "ask-name",
+  "state": {
+    "value": "Dana",
+    "type": "StringAnswerReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "ask-name",
+    "rawText": "Dana",
+    "channel": "Chat",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:02:00+00:00"
+  },
+  "botRunnerUrl": "https://botrunner.example.test/",
+  "secretNames": [
+    "crm-key"
+  ],
+  "secretKey": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "files": [
+    "prompts/support.json",
+    "docs/returns.md"
+  ],
+  "customerHistory": {
+    "customer": {
+      "id": 9001,
+      "name": "Dana Reyes",
+      "customIdentifier": "CRM-55",
+      "phoneNumber": "+15551230001",
+      "email": "dana@example.test",
+      "textingAllowed": true
+    },
+    "conversations": [
+      {
+        "conversationId": "00000000-0000-0000-0000-000000000050",
+        "applicationId": "00000000-0000-0000-0000-000000000060",
+        "channels": [
+          "Phone",
+          "SMS"
+        ],
+        "started": "2026-06-08T14:00:00+00:00",
+        "ended": "2026-06-08T14:09:00+00:00",
+        "summary": "Asked about a late order.",
+        "clientDetails": "order 41"
+      }
+    ]
+  }
+}

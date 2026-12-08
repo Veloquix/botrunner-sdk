@@ -1,0 +1,47 @@
+{
+  "conversationId": "00000000-0000-0000-0000-000000000001",
+  "connectionId": "00000000-0000-0000-0000-000000000002",
+  "currentChannels": {
+    "phone": {
+      "userNumber": "+15551230001",
+      "botNumber": "+15559870000",
+      "isOutbound": false,
+      "mayBeJunk": false,
+      "channelStarted": "2026-06-15T14:00:00+00:00"
+    }
+  },
+  "primaryConnection": {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "channels": {
+      "phone": {
+        "userNumber": "+15551230001",
+        "botNumber": "+15559870000",
+        "isOutbound": false,
+        "mayBeJunk": false,
+        "channelStarted": "2026-06-15T14:00:00+00:00"
+      }
+    }
+  },
+  "variables": {
+    "SaveCustomerHistory": {
+      "value": "true",
+      "isSensitive": false,
+      "availableToAgent": false
+    }
+  },
+  "transcript": [],
+  "isActive": true,
+  "tags": [],
+  "state": {
+    "type": "CallReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "mayBeJunk": false,
+    "channel": "Phone",
+    "sipHeaders": {
+      "X-Campaign": "spring"
+    }
+  },
+  "botRunnerUrl": "https://botrunner.example.test",
+  "secretNames": [],
+  "files": []
+}

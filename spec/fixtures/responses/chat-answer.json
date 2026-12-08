@@ -1,0 +1,146 @@
+{
+  "conversationId": "00000000-0000-0000-0000-000000000001",
+  "actions": [
+    {
+      "type": "Talk",
+      "message": "Gracias, $V{name}.",
+      "usesSSML": false,
+      "languageCode": "es-MX",
+      "channelType": "Chat",
+      "canRecord": true,
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "thanks"
+    },
+    {
+      "type": "AskQuestion",
+      "message": "¿En qué podemos ayudarte?",
+      "usesSSML": false,
+      "sensitive": false,
+      "languageCode": "es-MX",
+      "channelType": "Chat",
+      "chatChannelOverrides": {
+        "silenceTimeoutInSeconds": 0
+      },
+      "canRecord": true,
+      "canRecordResponse": true,
+      "processOnHangup": false,
+      "allowInterruption": true,
+      "allowOmnichannel": false,
+      "allowedInputs": [
+        {
+          "type": "WebchatSelectionInput",
+          "options": [
+            {
+              "value": "order",
+              "label": "Mi pedido"
+            },
+            {
+              "value": "other",
+              "label": "Otra cosa"
+            }
+          ]
+        },
+        {
+          "type": "NLPInput",
+          "instructions": "Summarize what the customer wants in one sentence.",
+          "intents": [
+            {
+              "name": "order",
+              "description": "Asking about an order"
+            },
+            {
+              "name": "other",
+              "description": "Anything else"
+            }
+          ],
+          "entities": [
+            {
+              "name": "orderId",
+              "description": "The order number",
+              "dataType": "integer",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "connectionId": "00000000-0000-0000-0000-000000000000",
+      "name": "ask-topic"
+    }
+  ],
+  "dataUpdates": [
+    {
+      "type": "RemoveVariables",
+      "names": [
+        "scratch"
+      ]
+    },
+    {
+      "type": "SetVariables",
+      "variables": {
+        "FailureCount": {
+          "value": "0",
+          "isSensitive": false,
+          "availableToAgent": false
+        },
+        "ExpectedContacts": {
+          "value": "+15551230001,dana@example.test,code:123456",
+          "isSensitive": false,
+          "availableToAgent": false
+        },
+        "customer.tier": {
+          "value": "platinum",
+          "isSensitive": false,
+          "availableToAgent": true
+        },
+        "TimeZone": {
+          "value": "America/Chicago",
+          "isSensitive": false,
+          "availableToAgent": false
+        },
+        "name": {
+          "value": "Dana",
+          "isSensitive": false,
+          "availableToAgent": false
+        },
+        "card": {
+          "value": "4111111111111111",
+          "isSensitive": true,
+          "availableToAgent": false
+        },
+        "visits": {
+          "value": "3",
+          "isSensitive": false,
+          "availableToAgent": false
+        },
+        "ParkConversation": {
+          "value": "true",
+          "isSensitive": false,
+          "availableToAgent": false
+        },
+        "ParkingMinutes": {
+          "value": "30",
+          "isSensitive": false,
+          "availableToAgent": false
+        },
+        "CustomerHistoryDetails": {
+          "value": "asked about order 42",
+          "isSensitive": false,
+          "availableToAgent": false
+        }
+      }
+    },
+    {
+      "type": "AddTags",
+      "tags": [
+        "returning"
+      ]
+    },
+    {
+      "type": "RemoveTags",
+      "tags": [
+        "billing",
+        "billing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Veloquix.BotRunner/Veloquix.BotRunner.csproj" />
+  <Project Path="tests/Veloquix.BotRunner.Tests/Veloquix.BotRunner.Tests.csproj" />
+</Solution>

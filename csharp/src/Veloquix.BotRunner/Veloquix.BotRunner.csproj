@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Veloquix.BotRunner</RootNamespace>
+    <AssemblyName>Veloquix.BotRunner</AssemblyName>
+    <PackageId>Veloquix.BotRunner</PackageId>
+    <Title>BotRunner SDK</Title>
+    <Authors>Veloquix</Authors>
+    <Company>Veloquix</Company>
+    <Description>Build voice, text and web chat bots on the Veloquix BotRunner platform.</Description>
+    <Copyright>© Veloquix</Copyright>
+    <PackageTags>veloquix;botrunner;voice;ivr;chatbot;sms</PackageTags>
+    <PackageProjectUrl>https://code.veloquix.com/Veloquix/botrunner-sdk</PackageProjectUrl>
+    <RepositoryUrl>https://code.veloquix.com/Veloquix/botrunner-sdk</RepositoryUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Version>0.0.0-local</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <DebugType>embedded</DebugType>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.23.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Veloquix.BotRunner.Tests" />
+  </ItemGroup>
+
+</Project>

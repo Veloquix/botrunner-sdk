@@ -1,0 +1,50 @@
+{
+  "conversationId": "00000000-0000-0000-0000-000000000001",
+  "connectionId": "00000000-0000-0000-0000-000000000002",
+  "currentChannels": {
+    "phone": {
+      "userNumber": "+15551230001",
+      "botNumber": "+15559870000",
+      "isOutbound": false,
+      "mayBeJunk": false,
+      "channelStarted": "2026-06-15T14:00:00+00:00"
+    }
+  },
+  "primaryConnection": {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "channels": {
+      "phone": {
+        "userNumber": "+15551230001",
+        "botNumber": "+15559870000",
+        "isOutbound": false,
+        "mayBeJunk": false,
+        "channelStarted": "2026-06-15T14:00:00+00:00"
+      }
+    }
+  },
+  "secondaryConnection": {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "channels": {
+      "phone": {
+        "userNumber": "+15554440002",
+        "botNumber": "+15559870000",
+        "isOutbound": true,
+        "mayBeJunk": false,
+        "channelStarted": "2026-06-15T14:03:00+00:00"
+      }
+    }
+  },
+  "variables": {},
+  "transcript": [],
+  "isActive": true,
+  "tags": [],
+  "lastAction": "greeting",
+  "state": {
+    "type": "Ready",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Phone"
+  },
+  "botRunnerUrl": "https://botrunner.example.test",
+  "secretNames": [],
+  "files": []
+}

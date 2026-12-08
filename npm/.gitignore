@@ -1,0 +1,8 @@
+# The repository's .gitignore ignores every "packages" folder (a NuGet convention); the workspace
+# packages here are source and must be tracked.
+!/packages/*
+
+node_modules/
+dist/
+*.tgz
+*.tsbuildinfo

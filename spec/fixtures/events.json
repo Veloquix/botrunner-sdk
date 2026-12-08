@@ -1,0 +1,418 @@
+[
+  {
+    "value": 42.5,
+    "type": "NumericAnswerReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [
+      "AboveMaxLength"
+    ],
+    "usedDTMF": true,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "value": "hello",
+    "type": "StringAnswerReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "value": true,
+    "type": "YesNoAnswerReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "key": "2",
+    "type": "DTMFAnswerReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": true,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "judgment": "clear",
+    "answer": "wants to cancel",
+    "intent": "cancel",
+    "entities": {
+      "orderId": "42"
+    },
+    "confidence": {
+      "intent": "high",
+      "entities": "complete",
+      "answer": "medium"
+    },
+    "type": "NLPAnswerReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "type": "UserNeedsTime",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "type": "UserIsReady",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "type": "UserWantsHelp",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "type": "UserDoesntKnow",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "rawText": "raw",
+    "channel": "Phone",
+    "validationFailures": [],
+    "usedDTMF": false,
+    "timestamp": "2026-06-15T14:05:00+00:00"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "questionName": "q",
+    "channel": "Phone",
+    "timestamp": "2026-06-15T14:05:00+00:00",
+    "rawText": "",
+    "invalidType": "Silence",
+    "type": "InvalidAnswerReceived"
+  },
+  {
+    "type": "CallReceived",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "mayBeJunk": true,
+    "channel": "Phone",
+    "sipHeaders": {
+      "X-A": "1"
+    },
+    "transferredFrom": {
+      "applicationId": "00000000-0000-0000-0000-000000000060",
+      "conversationId": "00000000-0000-0000-0000-000000000050",
+      "reason": "billing question",
+      "callerName": "Dana"
+    }
+  },
+  {
+    "type": "OutboundCallStarted",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "answerer": "Human",
+    "channel": "Phone"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "SMS",
+    "text": "hi",
+    "type": "SMSReceived"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Chat",
+    "text": "are you there?",
+    "type": "MessageReceived"
+  },
+  {
+    "type": "Ready",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Phone"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Phone",
+    "idleForSeconds": 4,
+    "maxIdleSeconds": 30,
+    "type": "Stalled"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "type": "NoAudioDetected"
+  },
+  {
+    "message": "speech unavailable",
+    "type": "SystemFailure"
+  },
+  {
+    "type": "ChannelClosed",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "SMS"
+  },
+  {
+    "byUser": true,
+    "parkedUntil": "2026-06-15T14:30:00+00:00",
+    "transferredTo": "00000000-0000-0000-0000-000000000061",
+    "type": "ConversationEnded"
+  },
+  {
+    "lastInteraction": "2026-06-15T14:07:00+00:00",
+    "idleForSeconds": 600,
+    "type": "ConversationAbandoned"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "SMS",
+    "text": "back",
+    "endedAt": "2026-06-15T14:08:00+00:00",
+    "parkedForSeconds": 120,
+    "type": "ConversationResumed"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "disconnectedAt": "2026-06-15T14:09:00+00:00",
+    "disconnectedForSeconds": 60,
+    "type": "UserDisconnected"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "disconnectedAt": "2026-06-15T14:09:00+00:00",
+    "reconnectedAt": "2026-06-15T14:11:00+00:00",
+    "disconnectedForSeconds": 120,
+    "type": "UserReconnected"
+  },
+  {
+    "type": "MessageRecorded",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "voicemailId": "00000000-0000-0000-0000-000000000070",
+    "seconds": 23,
+    "transcript": "call me back"
+  },
+  {
+    "type": "ConnectionMissed",
+    "reason": "Closed"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000003",
+    "answerer": "NotChecked",
+    "type": "ConnectionMade"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000003",
+    "type": "ConnectionClosed"
+  },
+  {
+    "type": "ConnectionsJoined"
+  },
+  {
+    "applicationId": "00000000-0000-0000-0000-000000000061",
+    "bridged": true,
+    "type": "TransferStarted"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Phone",
+    "listenerName": "agent-words",
+    "triggerName": "agent-words",
+    "keyword": "supervisor",
+    "text": "get me a supervisor",
+    "interruptedStep": true,
+    "type": "ListenerTriggered"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Phone",
+    "listenerName": "agent-words",
+    "reason": "recognition failed",
+    "failed": true,
+    "type": "ListenerStopped"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Phone",
+    "sourceLanguage": "es-MX",
+    "targetLanguage": "en-US",
+    "text": "hola",
+    "translation": "hello",
+    "type": "UtteranceTranslated"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Phone",
+    "reason": "recognition failed",
+    "type": "TranslationStopped"
+  },
+  {
+    "queueId": "00000000-0000-0000-0000-000000000080",
+    "entryId": "00000000-0000-0000-0000-000000000081",
+    "position": 3,
+    "estimatedWaitSeconds": 240,
+    "noAgents": false,
+    "callbackOffered": true,
+    "type": "QueueEntered"
+  },
+  {
+    "queueId": "00000000-0000-0000-0000-000000000080",
+    "position": 2,
+    "estimatedWaitSeconds": 120,
+    "noAgents": true,
+    "callbackOffered": false,
+    "type": "QueueUpdate"
+  },
+  {
+    "queueId": "00000000-0000-0000-0000-000000000080",
+    "entryId": "00000000-0000-0000-0000-000000000081",
+    "number": "+15551230001",
+    "position": 2,
+    "estimatedWaitSeconds": 120,
+    "offeredByBotRunner": true,
+    "type": "QueueCallbackScheduled"
+  },
+  {
+    "queueId": "00000000-0000-0000-0000-000000000080",
+    "reason": "InvalidNumber",
+    "detail": "not a number",
+    "type": "QueueCallbackRefused"
+  },
+  {
+    "queueId": "00000000-0000-0000-0000-000000000080",
+    "entryId": "00000000-0000-0000-0000-000000000081",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "attempt": 2,
+    "type": "QueueCallbackAnswered"
+  },
+  {
+    "queueId": "00000000-0000-0000-0000-000000000080",
+    "connectionId": "00000000-0000-0000-0000-000000000003",
+    "agentId": "00000000-0000-0000-0000-000000000090",
+    "type": "QueueConnected"
+  },
+  {
+    "queueId": "00000000-0000-0000-0000-000000000080",
+    "reason": "QueueFull",
+    "detail": "full",
+    "type": "QueueLeft"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "chatName": "booking",
+    "outcome": {
+      "kvPs": [
+        {
+          "key": "day",
+          "value": "Tuesday"
+        },
+        {
+          "key": "time",
+          "value": "15:00"
+        }
+      ],
+      "code": "BOOKED",
+      "type": "KVPsOutcome"
+    },
+    "transcript": [
+      {
+        "connectionId": "00000000-0000-0000-0000-000000000002",
+        "channelType": "Phone",
+        "action": "chat",
+        "languageCode": "en-US",
+        "text": "Tuesday works.",
+        "speaker": "LLM",
+        "timestamp": "2026-06-15T14:06:00Z",
+        "chat": "booking"
+      }
+    ],
+    "type": "LLMComplete"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "chatName": "booking",
+    "outcome": {
+      "data": "timed out",
+      "code": "FAILURE",
+      "type": "StringOutcome"
+    },
+    "transcript": [],
+    "type": "LLMComplete"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "chatName": "booking",
+    "outcome": {
+      "json": "{\"priority\":\"high\"}",
+      "code": "TICKET",
+      "type": "JSONOutcome"
+    },
+    "transcript": [],
+    "type": "LLMComplete"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "chatName": "booking",
+    "outcome": {
+      "code": "DONE",
+      "type": "NoDataOutcome"
+    },
+    "transcript": [],
+    "type": "LLMComplete"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "chatName": "booking",
+    "calls": [
+      {
+        "name": "findSlots",
+        "parameters": {
+          "day": "Tuesday"
+        }
+      }
+    ],
+    "type": "LLMToolCalls"
+  },
+  {
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "name": "classify",
+    "judgment": "clear",
+    "answer": "billing",
+    "intent": "billing",
+    "entities": {
+      "amount": "20"
+    },
+    "confidence": {
+      "intent": "high",
+      "entities": "high",
+      "answer": "high"
+    },
+    "type": "NLPAnalysisComplete"
+  },
+  {
+    "type": "SomethingFromTheFuture",
+    "connectionId": "00000000-0000-0000-0000-000000000002",
+    "channel": "Chat",
+    "shiny": true
+  }
+]

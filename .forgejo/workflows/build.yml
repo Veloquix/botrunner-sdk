@@ -1,0 +1,384 @@
+# Builds, tests, signs and publishes the BotRunner SDK for every language.
+#
+# One run stamps one version on all five SDKs (see scripts/version.sh). Each language job:
+#
+#   1. tests its SDK against the shared fixtures in spec/
+#   2. builds the package
+#   3. checksums and GPG-signs it (scripts/sign.sh)
+#   4. keeps the result as a workflow artifact
+#   5. on trunk, feature/* and bugfix/* pushes, publishes it twice: to this Forgejo's package
+#      registry for the language (NuGet, npm, PyPI, Maven, Go), and to the generic registry with its
+#      signatures and SHA256SUMS for direct download (scripts/publish-download.sh)
+#
+# Pull requests stop after step 4 and never need a secret.
+#
+# Secrets:
+#   RUNNER_PAT              token with package write access for the owning organization
+#   SDK_SIGNING_KEY         ASCII-armored GPG private key that signs releases
+#   SDK_SIGNING_PASSPHRASE  its passphrase (omit for a key without one)
+#   NUGET_SIGNING_CERT      optional: base64 of a code-signing certificate (.pfx) to author-sign the .nupkg
+#   NUGET_SIGNING_CERT_PASSWORD  its password
+# Variables:
+#   PACKAGES_USER           the account RUNNER_PAT belongs to (default runner_account)
+#
+# Every job runs on the public-runner image (tooling-images, public-runner/), which carries all five
+# toolchains and GnuPG, so nothing is downloaded but the packages' own dependencies.
+
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - trunk
+      - 'feature/**'
+      - 'bugfix/**'
+  pull_request:
+
+env:
+  PACKAGES_URL: ${{ github.server_url }}/api/packages/${{ github.repository_owner }}
+  PACKAGES_USER: ${{ vars.PACKAGES_USER || 'runner_account' }}
+
+jobs:
+  version:
+    runs-on: public-runner
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      nuget: ${{ steps.version.outputs.nuget }}
+      maven: ${{ steps.version.outputs.maven }}
+      npm: ${{ steps.version.outputs.npm }}
+      python: ${{ steps.version.outputs.python }}
+      go: ${{ steps.version.outputs.go }}
+      publish: ${{ steps.version.outputs.publish }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          RELEASE_BRANCH: trunk
+        run: .forgejo/scripts/version.sh
+
+  csharp:
+    needs: version
+    runs-on: public-runner
+    env:
+      VERSION: ${{ needs.version.outputs.nuget }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and test
+        working-directory: csharp
+        run: |
+          set -euo pipefail
+          dotnet restore BotRunner.slnx
+          dotnet build BotRunner.slnx -c Release --no-restore -p:Version="$VERSION"
+          dotnet test BotRunner.slnx -c Release --no-build
+
+      - name: Pack
+        working-directory: csharp
+        run: |
+          set -euo pipefail
+          dotnet pack src/Veloquix.BotRunner/Veloquix.BotRunner.csproj -c Release --no-build \
+            -p:Version="$VERSION" -p:PackageVersion="$VERSION" --output "$GITHUB_WORKSPACE/out"
+
+      # NuGet's own author signature, for consumers that enforce signed packages. It needs a
+      # code-signing certificate, so it only runs once one has been provided.
+      - name: Author-sign the package
+        if: needs.version.outputs.publish == 'true'
+        env:
+          NUGET_SIGNING_CERT: ${{ secrets.NUGET_SIGNING_CERT }}
+          NUGET_SIGNING_CERT_PASSWORD: ${{ secrets.NUGET_SIGNING_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$NUGET_SIGNING_CERT" ]; then
+            echo "No NUGET_SIGNING_CERT; the package carries the GPG signature only."
+            exit 0
+          fi
+          cert="$(mktemp --suffix=.pfx)"
+          trap 'rm -f -- "$cert"' EXIT
+          printf '%s' "$NUGET_SIGNING_CERT" | base64 --decode > "$cert"
+          dotnet nuget sign out/*.nupkg --certificate-path "$cert" \
+            --certificate-password "$NUGET_SIGNING_CERT_PASSWORD" \
+            --timestamper http://timestamp.digicert.com --overwrite
+
+      - name: Sign and checksum
+        env:
+          SDK_SIGNING_KEY: ${{ secrets.SDK_SIGNING_KEY }}
+          SDK_SIGNING_PASSPHRASE: ${{ secrets.SDK_SIGNING_PASSPHRASE }}
+          REQUIRE_SIGNATURE: ${{ needs.version.outputs.publish }}
+        run: .forgejo/scripts/sign.sh out
+
+      - uses: forgejo/upload-artifact@v4
+        with:
+          name: botrunner-sdk-csharp-${{ needs.version.outputs.version }}
+          path: out
+          if-no-files-found: error
+
+      - name: Publish
+        if: needs.version.outputs.publish == 'true'
+        env:
+          PACKAGES_TOKEN: ${{ secrets.RUNNER_PAT }}
+        run: |
+          set -euo pipefail
+          dotnet nuget push out/*.nupkg --source "$PACKAGES_URL/nuget/index.json" \
+            --api-key "$PACKAGES_TOKEN" --skip-duplicate
+          .forgejo/scripts/publish-download.sh out botrunner-sdk-csharp "$VERSION"
+
+  python:
+    needs: version
+    runs-on: public-runner
+    env:
+      VERSION: ${{ needs.version.outputs.python }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint, type-check and test
+        working-directory: python
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          .venv/bin/pip install --quiet -e '.[dev]'
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+          .venv/bin/mypy
+          .venv/bin/pytest
+
+      - name: Build
+        working-directory: python
+        run: |
+          set -euo pipefail
+          sed -i -E "s/^version = \"[^\"]*\"/version = \"${VERSION}\"/" pyproject.toml
+          .venv/bin/python -m build --outdir "$GITHUB_WORKSPACE/out"
+          .venv/bin/twine check "$GITHUB_WORKSPACE"/out/*
+
+      - name: Sign and checksum
+        env:
+          SDK_SIGNING_KEY: ${{ secrets.SDK_SIGNING_KEY }}
+          SDK_SIGNING_PASSPHRASE: ${{ secrets.SDK_SIGNING_PASSPHRASE }}
+          REQUIRE_SIGNATURE: ${{ needs.version.outputs.publish }}
+        run: .forgejo/scripts/sign.sh out
+
+      - uses: forgejo/upload-artifact@v4
+        with:
+          name: botrunner-sdk-python-${{ needs.version.outputs.version }}
+          path: out
+          if-no-files-found: error
+
+      - name: Publish
+        if: needs.version.outputs.publish == 'true'
+        env:
+          PACKAGES_TOKEN: ${{ secrets.RUNNER_PAT }}
+          TWINE_USERNAME: ${{ env.PACKAGES_USER }}
+          TWINE_PASSWORD: ${{ secrets.RUNNER_PAT }}
+          TWINE_NON_INTERACTIVE: "1"
+        run: |
+          set -euo pipefail
+          python/.venv/bin/twine upload --skip-existing --repository-url "$PACKAGES_URL/pypi" out/*.whl out/*.tar.gz
+          .forgejo/scripts/publish-download.sh out botrunner-sdk-python "$VERSION"
+
+  npm:
+    needs: version
+    runs-on: public-runner
+    env:
+      VERSION: ${{ needs.version.outputs.npm }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Type-check, lint and test
+        working-directory: npm
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run check
+
+      # `npm pkg set` rather than `npm version`: it edits the manifests and nothing else, so the
+      # lockfile is not re-resolved. The adapter is pinned to the core built in the same run.
+      - name: Pack
+        working-directory: npm
+        run: |
+          set -euo pipefail
+          npm pkg set "version=$VERSION" -w @veloquix/botrunner -w @veloquix/botrunner-express
+          npm pkg set "dependencies.@veloquix/botrunner=$VERSION" -w @veloquix/botrunner-express
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          npm pack -w @veloquix/botrunner -w @veloquix/botrunner-express --pack-destination "$GITHUB_WORKSPACE/out"
+
+      - name: Sign and checksum
+        env:
+          SDK_SIGNING_KEY: ${{ secrets.SDK_SIGNING_KEY }}
+          SDK_SIGNING_PASSPHRASE: ${{ secrets.SDK_SIGNING_PASSPHRASE }}
+          REQUIRE_SIGNATURE: ${{ needs.version.outputs.publish }}
+        run: .forgejo/scripts/sign.sh out
+
+      - uses: forgejo/upload-artifact@v4
+        with:
+          name: botrunner-sdk-npm-${{ needs.version.outputs.version }}
+          path: out
+          if-no-files-found: error
+
+      # Release builds own the `latest` tag; branch builds go out as `next` so a plain
+      # `npm install` never picks one up. The core is published before the adapter that needs it.
+      - name: Publish
+        if: needs.version.outputs.publish == 'true'
+        env:
+          PACKAGES_TOKEN: ${{ secrets.RUNNER_PAT }}
+          NODE_AUTH_TOKEN: ${{ secrets.RUNNER_PAT }}
+          DIST_TAG: ${{ needs.version.outputs.release == 'true' && 'latest' || 'next' }}
+        run: |
+          set -euo pipefail
+          registry="$PACKAGES_URL/npm/"
+          export NPM_CONFIG_USERCONFIG="$(mktemp)"
+          trap 'rm -f -- "$NPM_CONFIG_USERCONFIG"' EXIT
+          {
+            echo "@veloquix:registry=${registry}"
+            echo "//${registry#https://}:_authToken=\${NODE_AUTH_TOKEN}"
+          } > "$NPM_CONFIG_USERCONFIG"
+
+          for package in botrunner botrunner-express; do
+            if npm view "@veloquix/${package}@${VERSION}" version >/dev/null 2>&1; then
+              echo "already published: @veloquix/${package}@${VERSION}"
+              continue
+            fi
+            npm publish "out/veloquix-${package}-${VERSION}.tgz" --tag "$DIST_TAG"
+          done
+          .forgejo/scripts/publish-download.sh out botrunner-sdk-npm "$VERSION"
+
+  java:
+    needs: version
+    runs-on: public-runner
+    env:
+      VERSION: ${{ needs.version.outputs.maven }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # One Maven run, so the jars that are tested are the jars that are signed, deployed and
+      # offered for download. A publishing build adds the `sign` profile (every file gets a .asc
+      # in the Maven registry) and the deploy goal; any other build stops at verify.
+      - name: Build, test and deploy
+        working-directory: java
+        env:
+          PUBLISH: ${{ needs.version.outputs.publish }}
+          PACKAGES_TOKEN: ${{ secrets.RUNNER_PAT }}
+          SDK_SIGNING_KEY: ${{ secrets.SDK_SIGNING_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.SDK_SIGNING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ "$PUBLISH" != "true" ]; then
+            mvn -B -ntp -Drevision="$VERSION" verify
+            exit 0
+          fi
+
+          if [ -z "$SDK_SIGNING_KEY" ]; then
+            echo "SDK_SIGNING_KEY is not set; refusing to publish unsigned artifacts." >&2
+            exit 1
+          fi
+
+          work="$(mktemp -d)"
+          export GNUPGHOME="$work/gnupg"
+          trap 'gpgconf --kill gpg-agent >/dev/null 2>&1 || true; rm -rf -- "$work"' EXIT
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$SDK_SIGNING_KEY" | gpg --batch --quiet --import
+
+          cat > "$work/settings.xml" <<'XML'
+          <settings>
+            <servers>
+              <server>
+                <id>forgejo</id>
+                <configuration>
+                  <httpHeaders>
+                    <property>
+                      <name>Authorization</name>
+                      <value>token ${env.PACKAGES_TOKEN}</value>
+                    </property>
+                  </httpHeaders>
+                </configuration>
+              </server>
+            </servers>
+          </settings>
+          XML
+
+          mvn -B -ntp -s "$work/settings.xml" -Psign -Drevision="$VERSION" \
+            -DaltDeploymentRepository="forgejo::$PACKAGES_URL/maven" deploy
+
+      - name: Collect
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp java/target/botrunner-"$VERSION"*.jar out/
+          cp java/target/.flattened-pom.xml "out/botrunner-$VERSION.pom"
+
+      - name: Sign and checksum
+        env:
+          SDK_SIGNING_KEY: ${{ secrets.SDK_SIGNING_KEY }}
+          SDK_SIGNING_PASSPHRASE: ${{ secrets.SDK_SIGNING_PASSPHRASE }}
+          REQUIRE_SIGNATURE: ${{ needs.version.outputs.publish }}
+        run: .forgejo/scripts/sign.sh out
+
+      - uses: forgejo/upload-artifact@v4
+        with:
+          name: botrunner-sdk-java-${{ needs.version.outputs.version }}
+          path: out
+          if-no-files-found: error
+
+      - name: Publish download
+        if: needs.version.outputs.publish == 'true'
+        env:
+          PACKAGES_TOKEN: ${{ secrets.RUNNER_PAT }}
+        run: .forgejo/scripts/publish-download.sh out botrunner-sdk-java "$VERSION"
+
+  go:
+    needs: version
+    runs-on: public-runner
+    env:
+      VERSION: ${{ needs.version.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Format, vet and test
+        working-directory: go
+        run: |
+          set -euo pipefail
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needs to be run on:" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+          go vet ./...
+          go test -race ./...
+
+      # A Go module is distributed as a zip named for its version; there is nothing to compile.
+      - name: Pack
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          .forgejo/scripts/go-module-zip.py "$VERSION" "out/botrunner-sdk-go-$VERSION.zip"
+
+      - name: Sign and checksum
+        env:
+          SDK_SIGNING_KEY: ${{ secrets.SDK_SIGNING_KEY }}
+          SDK_SIGNING_PASSPHRASE: ${{ secrets.SDK_SIGNING_PASSPHRASE }}
+          REQUIRE_SIGNATURE: ${{ needs.version.outputs.publish }}
+        run: .forgejo/scripts/sign.sh out
+
+      - uses: forgejo/upload-artifact@v4
+        with:
+          name: botrunner-sdk-go-${{ needs.version.outputs.version }}
+          path: out
+          if-no-files-found: error
+
+      - name: Publish
+        if: needs.version.outputs.publish == 'true'
+        env:
+          PACKAGES_TOKEN: ${{ secrets.RUNNER_PAT }}
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --header "Authorization: token ${PACKAGES_TOKEN}" \
+            --upload-file "out/botrunner-sdk-go-$VERSION.zip" \
+            "$PACKAGES_URL/go/upload")"
+          case "$status" in
+            201) echo "published $VERSION" ;;
+            409) echo "already published: $VERSION" ;;
+            *) echo "Go module upload failed with HTTP ${status}" >&2; exit 1 ;;
+          esac
+          .forgejo/scripts/publish-download.sh out botrunner-sdk-go "$VERSION"
