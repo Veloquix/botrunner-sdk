@@ -83,16 +83,11 @@ allow:
 
 Every release also has a page under
 [Releases](https://code.veloquix.com/Veloquix/botrunner-sdk/releases), tagged with its version
-(`v2026.12.8.41`), where the packages for all five languages are attached for downloading by hand,
-with a detached GPG signature beside each one (`.asc`) and a signed list of SHA-256 checksums.
-
-The same files are in this site's generic package registry, one folder to a language:
-
-```
-https://code.veloquix.com/api/packages/Veloquix/generic/botrunner-sdk-<language>/<version>/<file>
-```
-
-where `<language>` is `csharp`, `npm`, `python`, `go` or `java`.
+(`v2026.12.8.41`), where the packages for all five languages are attached for downloading by hand.
+Each is in the form its ecosystem uses: a `.nupkg`, the npm packages as tarballs
+(`npm install ./veloquix-botrunner-2026.1208.41.tgz`), a Python wheel and sdist, a Go module zip,
+and Java jars with their `.pom`. Every file has a detached GPG signature beside it (`.asc`), and
+`SHA256SUMS` lists them all.
 
 Releases are signed with the Veloquix release key. Import it once:
 

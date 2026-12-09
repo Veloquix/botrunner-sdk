@@ -7,7 +7,7 @@ The files attached here are the same packages, for downloading by hand:
 | Files | What they are |
 |---|---|
 | `Veloquix.BotRunner.{version}.nupkg` | The SDK for C# / .NET |
-| `veloquix-botrunner-{npm}.tgz`, `veloquix-botrunner-express-{npm}.tgz` | The npm packages: the SDK for TypeScript and its Express adapter |
+| `veloquix-botrunner-{npm}.tgz`, `veloquix-botrunner-express-{npm}.tgz` | The npm packages, as `npm install ./file.tgz` takes them: the SDK for TypeScript and its Express adapter |
 | `veloquix_botrunner-{version}`, as `.whl` and `.tar.gz` | The SDK for Python |
 | `botrunner-sdk-go-{go}.zip` | The SDK for Go, as a module zip |
 | `botrunner-{version}.jar`, with `-sources.jar`, `-javadoc.jar` and `.pom` | The SDK for Java |
