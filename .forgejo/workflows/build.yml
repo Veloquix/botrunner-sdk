@@ -10,10 +10,14 @@
 #      registry for the language (NuGet, npm, PyPI, Maven, Go), and to the generic registry with its
 #      signatures and SHA256SUMS for direct download (scripts/publish-download.sh)
 #
+# When every job has published, a trunk build is cut as a release (scripts/release.sh): a tag, a
+# page under Releases, and all of the run's files attached to it for downloading by hand.
+#
 # Pull requests stop after step 4 and never need a secret.
 #
 # Secrets:
-#   RUNNER_PAT              token with package write access for the owning organization
+#   RUNNER_PAT              token with package write access for the owning organization, and write
+#                           access to this repository to cut its releases
 #   SDK_SIGNING_KEY         ASCII-armored GPG private key that signs releases
 #   SDK_SIGNING_PASSPHRASE  its passphrase (omit for a key without one)
 #   NUGET_SIGNING_CERT      optional: base64 of a code-signing certificate (.pfx) to author-sign the .nupkg
@@ -173,7 +177,16 @@ jobs:
           TWINE_NON_INTERACTIVE: "1"
         run: |
           set -euo pipefail
-          python/.venv/bin/twine upload --skip-existing --repository-url "$PACKAGES_URL/pypi" out/*.whl out/*.tar.gz
+          # twine takes --skip-existing for PyPI itself and nothing else, so a rerun asks the registry
+          # what it already holds rather than uploading a file twice and failing on the duplicate.
+          held="$(curl -sS -u "$TWINE_USERNAME:$TWINE_PASSWORD" "$PACKAGES_URL/pypi/simple/veloquix-botrunner/" || true)"
+          for file in out/*.whl out/*.tar.gz; do
+            if grep -qF "$(basename "$file")" <<<"$held"; then
+              echo "already published: $(basename "$file")"
+            else
+              python/.venv/bin/twine upload --repository-url "$PACKAGES_URL/pypi" "$file"
+            fi
+          done
           .forgejo/scripts/publish-download.sh out botrunner-sdk-python "$VERSION"
 
   npm:
@@ -382,3 +395,33 @@ jobs:
             *) echo "Go module upload failed with HTTP ${status}" >&2; exit 1 ;;
           esac
           .forgejo/scripts/publish-download.sh out botrunner-sdk-go "$VERSION"
+
+  # Once every job above has published, a trunk build is cut as a release: a tag, a page under
+  # Releases, and every file the run built attached to it for downloading by hand. Branch builds
+  # publish their prerelease packages and stop there.
+  release:
+    needs: [version, csharp, python, npm, java, go]
+    if: needs.version.outputs.release == 'true'
+    runs-on: public-runner
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: forgejo/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Cut the release
+        env:
+          RELEASE_TOKEN: ${{ secrets.RUNNER_PAT }}
+          SDK_SIGNING_KEY: ${{ secrets.SDK_SIGNING_KEY }}
+          SDK_SIGNING_PASSPHRASE: ${{ secrets.SDK_SIGNING_PASSPHRASE }}
+          NPM_VERSION: ${{ needs.version.outputs.npm }}
+          GO_VERSION: ${{ needs.version.outputs.go }}
+        run: |
+          set -euo pipefail
+          notes="$(mktemp)"
+          sed -e "s/{version}/$VERSION/g" -e "s/{npm}/$NPM_VERSION/g" -e "s/{go}/$GO_VERSION/g" \
+            .forgejo/release-notes.md > "$notes"
+          .forgejo/scripts/release.sh artifacts "v$VERSION" "$VERSION" "$notes"

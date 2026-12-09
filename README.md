@@ -81,8 +81,12 @@ allow:
 
 ## Verifying a download
 
-Every released file is also available for direct download, with a detached GPG signature and a
-signed list of SHA-256 checksums:
+Every release also has a page under
+[Releases](https://code.veloquix.com/Veloquix/botrunner-sdk/releases), tagged with its version
+(`v2026.12.8.41`), where the packages for all five languages are attached for downloading by hand,
+with a detached GPG signature beside each one (`.asc`) and a signed list of SHA-256 checksums.
+
+The same files are in this site's generic package registry, one folder to a language:
 
 ```
 https://code.veloquix.com/api/packages/Veloquix/generic/botrunner-sdk-<language>/<version>/<file>
