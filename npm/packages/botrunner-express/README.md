@@ -1,23 +1,21 @@
 # BotRunner SDK for Express
 
-Receives [BotRunner](https://code.veloquix.com/Veloquix/botrunner-sdk) webhook calls in an Express
-application. It is a thin adapter over [`@veloquix/botrunner`](https://code.veloquix.com/Veloquix/botrunner-sdk),
-whose README covers everything about writing the bot itself.
-
-Requires Node.js 20 or later and Express 4 or 5. ESM-only.
+Mount a BotRunner webhook in an Express 4.17+ or 5 app. Requires Node.js 20 or later and ES modules.
 
 ## Install
 
 ```sh
-npm config set @veloquix:registry https://code.veloquix.com/api/packages/Veloquix/npm/
-npm install @veloquix/botrunner @veloquix/botrunner-express
+npm config set @veloquix:registry https://code.veloquix.com/api/packages/Veloquix/npm/ --location=project
+npm install express @veloquix/botrunner @veloquix/botrunner-express
 ```
 
-## Use
+## Receive a webhook
 
-```ts
+Set `BOTRUNNER_ACCOUNT_ID` and `BOTRUNNER_APPLICATION_ID` to your bot's IDs. This route greets a caller and ends the call.
+
+```js
 import express from "express";
-import { createBotRunner, type Conversation } from "@veloquix/botrunner";
+import { createBotRunner } from "@veloquix/botrunner";
 import { botRunnerExpress } from "@veloquix/botrunner-express";
 
 const bot = createBotRunner({
@@ -25,18 +23,16 @@ const bot = createBotRunner({
   applicationId: process.env.BOTRUNNER_APPLICATION_ID,
 });
 
-function frontDesk(conversation: Conversation): void {
-  conversation.say("greeting", "Thanks for calling.");
-}
-
 const app = express();
-app.post("/botrunner", botRunnerExpress(bot, frontDesk));
+app.post("/botrunner", botRunnerExpress(bot, (conversation) => {
+  if (conversation.event.type === "CallReceived") {
+    conversation.say("greeting", "Thanks for calling.");
+    conversation.end("goodbye");
+  }
+}));
 app.listen(3000);
 ```
 
-Give Veloquix the public URL of that route (`https://your-host/botrunner`) as your bot's webhook.
+Give Veloquix your public HTTPS webhook URL, such as `https://your-host/botrunner`. The adapter accepts requests before or after `express.json()` and passes handler errors to Express.
 
-The handler works whether or not `express.json()` (or another body parser) has already read the
-request. Calls that are not from BotRunner, or not for your bot, are answered with `401`; an
-unreadable body with `400`. An error thrown by your bot is passed to `next`, so your Express error
-handler deals with it.
+See the [BotRunner SDK quick start](https://code.veloquix.com/Veloquix/botrunner-sdk/src/branch/trunk/npm/packages/botrunner) for writing a bot that handles replies.
