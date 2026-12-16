@@ -13,9 +13,7 @@ conversation.ask("confirm", "Is that right?").accept_yes_no()
 For web chat, you can also present a list of choices.
 
 ```python
-conversation.ask("pick", "Which order?").show_choices(
-    Choice("A-1", "Tea set"), Choice("A-2", "Mugs")
-)
+conversation.ask("pick", "Which order?").show_choices(Choice("A-1", "Tea set"), Choice("A-2", "Mugs"))
 ```
 
 ## Conversation state
