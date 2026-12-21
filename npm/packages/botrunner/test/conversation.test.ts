@@ -30,13 +30,13 @@ test("variables read and convert", () => {
   expect(variables.getNumber("missing", 0)).toBe(0);
   expect(variables.getNumber("customer.tier")).toBeUndefined();
   expect(variables.getBoolean("customer.tier", false)).toBe(false);
-  expect(variables.getJson("customer.tier")).toBeUndefined();
+  expect(variables.getJSON("customer.tier")).toBeUndefined();
   expect(variables.has("pin")).toBe(true);
   expect(variables.names).toContain("order");
   expect(variables.size).toBe(15);
   expect(new Map(variables).get("pin")).toBe("1234");
 
-  const order = variables.getJson<Order>("order");
+  const order = variables.getJSON<Order>("order");
   expect(order?.id).toBe(42);
   expect(order?.items).toEqual(["tea", "cups"]);
 });
@@ -50,7 +50,7 @@ test("variables write and round-trip", () => {
   variables.set("pin", "9999");
   variables.set("customer.tier", null);
 
-  expect(variables.getJson<Order>("order")?.id).toBe(7);
+  expect(variables.getJSON<Order>("order")?.id).toBe(7);
   expect(variables.get("ratio")).toBe("1.5");
   expect(variables.get("flag")).toBe("true");
   expect(variables.isSensitive("pin")).toBe(true);
@@ -138,7 +138,7 @@ test("asking on a channel that is not open throws", () => {
 
 test("incomplete actions are rejected", () => {
   const conversation = call();
-  conversation.add({ type: "LlmChat", name: "chat" } as BotAction);
+  conversation.add({ type: "LLMChat", name: "chat" } as BotAction);
 
   expect(() => conversation.toResponseJson()).toThrow(BotRunnerError);
   expect(() => conversation.toResponseJson()).toThrow(/chat/);

@@ -35,8 +35,8 @@ internal sealed class BotEventConverter : JsonConverter<BotEvent>
         ["NumericAnswerReceived"] = typeof(NumericAnswerReceived),
         ["StringAnswerReceived"] = typeof(StringAnswerReceived),
         ["YesNoAnswerReceived"] = typeof(YesNoAnswerReceived),
-        ["DTMFAnswerReceived"] = typeof(DtmfAnswerReceived),
-        ["NLPAnswerReceived"] = typeof(NlpAnswerReceived),
+        ["DTMFAnswerReceived"] = typeof(DTMFAnswerReceived),
+        ["NLPAnswerReceived"] = typeof(NLPAnswerReceived),
         ["UserNeedsTime"] = typeof(UserNeedsTime),
         ["UserIsReady"] = typeof(UserIsReady),
         ["UserWantsHelp"] = typeof(UserWantsHelp),
@@ -44,7 +44,7 @@ internal sealed class BotEventConverter : JsonConverter<BotEvent>
         ["InvalidAnswerReceived"] = typeof(InvalidAnswerReceived),
         ["CallReceived"] = typeof(CallReceived),
         ["OutboundCallStarted"] = typeof(OutboundCallStarted),
-        ["SMSReceived"] = typeof(SmsReceived),
+        ["SMSReceived"] = typeof(SMSReceived),
         ["MessageReceived"] = typeof(MessageReceived),
         ["Ready"] = typeof(Ready),
         ["Stalled"] = typeof(Stalled),
@@ -73,9 +73,9 @@ internal sealed class BotEventConverter : JsonConverter<BotEvent>
         ["QueueCallbackAnswered"] = typeof(QueueCallbackAnswered),
         ["QueueConnected"] = typeof(QueueConnected),
         ["QueueLeft"] = typeof(QueueLeft),
-        ["LLMComplete"] = typeof(LlmComplete),
-        ["LLMToolCalls"] = typeof(LlmToolCalls),
-        ["NLPAnalysisComplete"] = typeof(NlpAnalysisComplete)
+        ["LLMComplete"] = typeof(LLMComplete),
+        ["LLMToolCalls"] = typeof(LLMToolCalls),
+        ["NLPAnalysisComplete"] = typeof(NLPAnalysisComplete)
     };
 
     public override bool CanConvert(Type typeToConvert) => typeToConvert == typeof(BotEvent);

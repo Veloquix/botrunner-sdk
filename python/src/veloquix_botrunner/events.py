@@ -178,7 +178,7 @@ class YesNoAnswerReceived(Answer):
 
 
 @dataclass(slots=True, kw_only=True)
-class DtmfAnswerReceived(Answer):
+class DTMFAnswerReceived(Answer):
     """A menu option was chosen, by key or by saying one of its keywords."""
 
     __match_args__ = ("key",)
@@ -187,7 +187,7 @@ class DtmfAnswerReceived(Answer):
 
 
 @dataclass(slots=True, kw_only=True)
-class NlpConfidence:
+class NLPConfidence:
     """Self-reported confidence; each member is "complete", "high", "medium", or "not"."""
 
     intent: str | None = None
@@ -196,7 +196,7 @@ class NlpConfidence:
 
 
 @dataclass(slots=True, kw_only=True)
-class NlpAnswerReceived(Answer):
+class NLPAnswerReceived(Answer):
     """The answer as interpreted by natural-language understanding.
 
     ``judgment`` holds notes on how the answer was read, ``reply`` the reply to the instructions you
@@ -210,7 +210,7 @@ class NlpAnswerReceived(Answer):
     reply: str | None = wire("answer", default=None)
     intent: str | None = None
     entities: dict[str, str] = field(default_factory=dict)
-    confidence: NlpConfidence | None = None
+    confidence: NLPConfidence | None = None
 
 
 @dataclass(slots=True, kw_only=True)
@@ -282,7 +282,7 @@ class OutboundCallStarted(BotEvent):
 
 
 @dataclass(slots=True, kw_only=True)
-class SmsReceived(BotEvent):
+class SMSReceived(BotEvent):
     """A text message arrived that is not the answer to an open question."""
 
     __match_args__ = ("text",)
@@ -599,7 +599,7 @@ def _pairs_to_values(pairs: Any) -> dict[str, str]:
 
 
 @dataclass(slots=True, kw_only=True)
-class LlmOutcome:
+class LLMOutcome:
     """How an LLM chat finished.
 
     ``code`` is one of the outcome codes you declared, or a failure. ``text`` is the text of a text
@@ -619,13 +619,13 @@ class LlmOutcome:
 
 
 @dataclass(slots=True, kw_only=True)
-class LlmComplete(BotEvent):
+class LLMComplete(BotEvent):
     """An LLM chat or one-pass run finished; see ``outcome``."""
 
     __match_args__ = ("outcome",)
 
     chat_name: str | None = None
-    outcome: LlmOutcome | None = None
+    outcome: LLMOutcome | None = None
     transcript: list[TranscriptLine] = field(default_factory=list)
 
 
@@ -638,10 +638,10 @@ class ToolCall:
 
 
 @dataclass(slots=True, kw_only=True)
-class LlmToolCalls(BotEvent):
+class LLMToolCalls(BotEvent):
     """The model wants your functions run before it continues.
 
-    Run them and answer with an LlmToolResults action naming the same chat; the chat is paused until you
+    Run them and answer with an LLMToolResults action naming the same chat; the chat is paused until you
     do.
     """
 
@@ -652,8 +652,8 @@ class LlmToolCalls(BotEvent):
 
 
 @dataclass(slots=True, kw_only=True)
-class NlpAnalysisComplete(BotEvent):
-    """The result of an NlpAnalysis action. Members you did not ask for are None.
+class NLPAnalysisComplete(BotEvent):
+    """The result of an NLPAnalysis action. Members you did not ask for are None.
 
     ``name`` is the name of the analysis this answers, ``reply`` the reply to the instructions you gave,
     and ``intent`` one of the intents you offered, or "none". ``entities`` are the extracted values by
@@ -665,7 +665,7 @@ class NlpAnalysisComplete(BotEvent):
     reply: str | None = wire("answer", default=None)
     intent: str | None = None
     entities: dict[str, str] = field(default_factory=dict)
-    confidence: NlpConfidence | None = None
+    confidence: NLPConfidence | None = None
     error: str | None = None
 
 
@@ -676,8 +676,8 @@ _EVENT_TYPES: dict[str, type[BotEvent]] = {
         "NumericAnswerReceived": NumericAnswerReceived,
         "StringAnswerReceived": StringAnswerReceived,
         "YesNoAnswerReceived": YesNoAnswerReceived,
-        "DTMFAnswerReceived": DtmfAnswerReceived,
-        "NLPAnswerReceived": NlpAnswerReceived,
+        "DTMFAnswerReceived": DTMFAnswerReceived,
+        "NLPAnswerReceived": NLPAnswerReceived,
         "UserNeedsTime": UserNeedsTime,
         "UserIsReady": UserIsReady,
         "UserWantsHelp": UserWantsHelp,
@@ -685,7 +685,7 @@ _EVENT_TYPES: dict[str, type[BotEvent]] = {
         "InvalidAnswerReceived": InvalidAnswerReceived,
         "CallReceived": CallReceived,
         "OutboundCallStarted": OutboundCallStarted,
-        "SMSReceived": SmsReceived,
+        "SMSReceived": SMSReceived,
         "MessageReceived": MessageReceived,
         "Ready": Ready,
         "Stalled": Stalled,
@@ -714,9 +714,9 @@ _EVENT_TYPES: dict[str, type[BotEvent]] = {
         "QueueCallbackAnswered": QueueCallbackAnswered,
         "QueueConnected": QueueConnected,
         "QueueLeft": QueueLeft,
-        "LLMComplete": LlmComplete,
-        "LLMToolCalls": LlmToolCalls,
-        "NLPAnalysisComplete": NlpAnalysisComplete,
+        "LLMComplete": LLMComplete,
+        "LLMToolCalls": LLMToolCalls,
+        "NLPAnalysisComplete": NLPAnalysisComplete,
     }.items()
 }
 

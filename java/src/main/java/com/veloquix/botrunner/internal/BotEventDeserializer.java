@@ -24,8 +24,8 @@ final class BotEventDeserializer extends JsonDeserializer<BotEvent> {
         register("NumericAnswerReceived", NumericAnswerReceived.class);
         register("StringAnswerReceived", StringAnswerReceived.class);
         register("YesNoAnswerReceived", YesNoAnswerReceived.class);
-        register("DTMFAnswerReceived", DtmfAnswerReceived.class);
-        register("NLPAnswerReceived", NlpAnswerReceived.class);
+        register("DTMFAnswerReceived", DTMFAnswerReceived.class);
+        register("NLPAnswerReceived", NLPAnswerReceived.class);
         register("UserNeedsTime", UserNeedsTime.class);
         register("UserIsReady", UserIsReady.class);
         register("UserWantsHelp", UserWantsHelp.class);
@@ -33,7 +33,7 @@ final class BotEventDeserializer extends JsonDeserializer<BotEvent> {
         register("InvalidAnswerReceived", InvalidAnswerReceived.class);
         register("CallReceived", CallReceived.class);
         register("OutboundCallStarted", OutboundCallStarted.class);
-        register("SMSReceived", SmsReceived.class);
+        register("SMSReceived", SMSReceived.class);
         register("MessageReceived", MessageReceived.class);
         register("Ready", Ready.class);
         register("Stalled", Stalled.class);
@@ -62,9 +62,9 @@ final class BotEventDeserializer extends JsonDeserializer<BotEvent> {
         register("QueueCallbackAnswered", QueueCallbackAnswered.class);
         register("QueueConnected", QueueConnected.class);
         register("QueueLeft", QueueLeft.class);
-        register("LLMComplete", LlmComplete.class);
-        register("LLMToolCalls", LlmToolCalls.class);
-        register("NLPAnalysisComplete", NlpAnalysisComplete.class);
+        register("LLMComplete", LLMComplete.class);
+        register("LLMToolCalls", LLMToolCalls.class);
+        register("NLPAnalysisComplete", NLPAnalysisComplete.class);
     }
 
     private static void register(String name, Class<? extends BotEvent> type) {

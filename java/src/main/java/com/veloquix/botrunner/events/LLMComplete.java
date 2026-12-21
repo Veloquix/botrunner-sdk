@@ -1,22 +1,23 @@
 package com.veloquix.botrunner.events;
 
 import com.veloquix.botrunner.ChannelType;
+import com.veloquix.botrunner.TranscriptLine;
 import com.veloquix.botrunner.internal.Defaults;
 import java.util.List;
 import java.util.UUID;
 
 /**
- * The model wants your functions run before it continues. Run them and answer with an
- * LlmToolResults action naming the same chat; the chat is paused until you do.
+ * An LLM chat or one-pass run finished; {@code outcome} says how.
  */
-public record LlmToolCalls(
+public record LLMComplete(
         String type,
         UUID connectionId,
         ChannelType channel,
         String chatName,
-        List<ToolCall> calls) implements BotEvent {
+        LLMOutcome outcome,
+        List<TranscriptLine> transcript) implements BotEvent {
     /** Replaces members BotRunner left out with their empty values. */
-    public LlmToolCalls {
-        calls = Defaults.list(calls);
+    public LLMComplete {
+        transcript = Defaults.list(transcript);
     }
 }

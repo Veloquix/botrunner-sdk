@@ -71,7 +71,7 @@ class PlayAudio(ConnectionAction):
 
 
 @dataclass(slots=True, kw_only=True)
-class SendDtmf(ConnectionAction):
+class SendDTMF(ConnectionAction):
     """Presses phone keys on the call, in order: 0-9, *, #, A-D."""
 
     _wire_type_: ClassVar[str] = "SendDTMF"
@@ -80,7 +80,7 @@ class SendDtmf(ConnectionAction):
 
 
 @dataclass(slots=True, kw_only=True)
-class SendSms(BotAction):
+class SendSMS(BotAction):
     """Sends a one-off text message that expects no reply.
 
     Leave ``to_number`` as None to text the person the bot is talking to.
@@ -193,7 +193,7 @@ class MenuOption:
 
 
 @dataclass(slots=True, kw_only=True)
-class DtmfInput(AllowedInput):
+class DTMFInput(AllowedInput):
     """Accepts one option from a menu."""
 
     _wire_type_: ClassVar[str] = "DTMFInput"
@@ -217,7 +217,7 @@ class OtherInputs(AllowedInput):
 
 
 @dataclass(slots=True)
-class NlpIntent:
+class NLPIntent:
     """An intent the text can be classified into."""
 
     name: str
@@ -225,7 +225,7 @@ class NlpIntent:
 
 
 @dataclass(slots=True)
-class NlpEntity:
+class NLPEntity:
     """A value to pull out of the text.
 
     ``data_type`` is string, integer, number, boolean, or object. ``allowed_values`` restricts the value
@@ -237,18 +237,18 @@ class NlpEntity:
     data_type: str = "string"
     required: bool = False
     allowed_values: list[str] | None = field(default=None, kw_only=True)
-    properties: list[NlpEntity] | None = field(default=None, kw_only=True)
+    properties: list[NLPEntity] | None = field(default=None, kw_only=True)
 
 
 @dataclass(slots=True, kw_only=True)
-class NlpInput(AllowedInput):
+class NLPInput(AllowedInput):
     """Has the answer interpreted: instructions to follow, intents to choose between, entities to extract."""
 
     _wire_type_: ClassVar[str] = "NLPInput"
 
     instructions: str | None = None
-    intents: list[NlpIntent] = field(default_factory=list)
-    entities: list[NlpEntity] = field(default_factory=list)
+    intents: list[NLPIntent] = field(default_factory=list)
+    entities: list[NLPEntity] = field(default_factory=list)
 
 
 @dataclass(slots=True, kw_only=True)
@@ -423,21 +423,21 @@ class Question(ConnectionAction):
 
     def accept_menu(self, *options: MenuOption) -> Self:
         """Accept one option from a menu; each option is a phone key plus the words that also select it."""
-        return self.accept(DtmfInput(options=list(options)))
+        return self.accept(DTMFInput(options=list(options)))
 
     def accept_natural_language(
         self,
         *,
         instructions: str | None = None,
-        intents: list[NlpIntent] | None = None,
-        entities: list[NlpEntity] | None = None,
+        intents: list[NLPIntent] | None = None,
+        entities: list[NLPEntity] | None = None,
     ) -> Self:
-        """Have the answer interpreted for you; it arrives as an NlpAnswerReceived event.
+        """Have the answer interpreted for you; it arrives as an NLPAnswerReceived event.
 
         Give instructions to follow, intents to choose between, entities to extract, or any mix.
         """
         return self.accept(
-            NlpInput(instructions=instructions, intents=list(intents or []), entities=list(entities or []))
+            NLPInput(instructions=instructions, intents=list(intents or []), entities=list(entities or []))
         )
 
     def allow_help(self) -> Self:
@@ -589,11 +589,11 @@ class AskAudio(Question):
 
 
 @dataclass(slots=True, kw_only=True)
-class NlpAnalysis(ConnectionAction):
+class NLPAnalysis(ConnectionAction):
     """Interprets text you already have, without saying anything.
 
     Follow instructions, pick an intent, extract entities, or any mix; the result arrives as an
-    NlpAnalysisComplete event. ``instructions`` say what you want to learn about the text, in plain
+    NLPAnalysisComplete event. ``instructions`` say what you want to learn about the text, in plain
     language. Set ``sensitive`` when the text may contain sensitive information.
     """
 
@@ -601,8 +601,8 @@ class NlpAnalysis(ConnectionAction):
 
     text: str | None = None
     instructions: str | None = None
-    intents: list[NlpIntent] = field(default_factory=list)
-    entities: list[NlpEntity] = field(default_factory=list)
+    intents: list[NLPIntent] = field(default_factory=list)
+    entities: list[NLPEntity] = field(default_factory=list)
     sensitive: bool = False
 
 
@@ -653,8 +653,8 @@ class DocumentSearch(Tool):
 class FunctionCall(Tool):
     """A function your bot implements.
 
-    When the model calls it you receive an LlmToolCalls event with the parameters it chose; answer with
-    :class:`LlmToolResults`.
+    When the model calls it you receive an LLMToolCalls event with the parameters it chose; answer with
+    :class:`LLMToolResults`.
     """
 
     _wire_type_: ClassVar[str] = "FunctionCall"
@@ -688,7 +688,7 @@ class ValuesOutcomeData(OutcomeData):
 
 
 @dataclass(slots=True, kw_only=True)
-class JsonOutcomeData(OutcomeData):
+class JSONOutcomeData(OutcomeData):
     """A JSON document.
 
     ``schema`` is a full JSON schema for the response. Use it or ``properties``, not both.
@@ -704,7 +704,7 @@ class JsonOutcomeData(OutcomeData):
 class ExpectedOutcome:
     """One way an LLM chat can finish.
 
-    The code comes back on the LlmComplete event so you can branch on it.
+    The code comes back on the LLMComplete event so you can branch on it.
     """
 
     code: str | None = None
@@ -734,7 +734,7 @@ class ExpectedOutcome:
 
         List the properties of the JSON object, or give a full JSON schema as ``schema`` instead.
         """
-        data = JsonOutcomeData(schema=schema, properties=list(properties))
+        data = JSONOutcomeData(schema=schema, properties=list(properties))
         return cls(code=code, name=name, description=description, data=data)
 
 
@@ -805,11 +805,11 @@ class Replacement:
 
 
 @dataclass(slots=True, kw_only=True)
-class LlmChat(ConnectionAction):
+class LLMChat(ConnectionAction):
     """Hands a stretch of the conversation to a language model.
 
-    The model talks with the person, may call the tools in the prompt (LlmToolCalls events, answered with
-    :class:`LlmToolResults`), and finishes with an LlmComplete event carrying one of the expected
+    The model talks with the person, may call the tools in the prompt (LLMToolCalls events, answered with
+    :class:`LLMToolResults`), and finishes with an LLMComplete event carrying one of the expected
     outcomes. Include a :class:`RequestInput` tool so the model can converse.
 
     ``chat_name`` identifies the chat in later events and defaults to the action name. The channel
@@ -836,10 +836,10 @@ class LlmChat(ConnectionAction):
 
 
 @dataclass(slots=True, kw_only=True)
-class LlmOnePass(ConnectionAction):
+class LLMOnePass(ConnectionAction):
     """One input, one answer, no conversation: the model never speaks to the person.
 
-    It may call tools and then returns one of the expected outcomes as an LlmComplete event. Good for a
+    It may call tools and then returns one of the expected outcomes as an LLMComplete event. Good for a
     judgement call inside a scripted bot. ``chat_name`` identifies the run in later events and defaults
     to the action name, ``input`` is the text to process, and ``max_rounds`` the most tool rounds before
     the run is failed.
@@ -872,8 +872,8 @@ class ToolResult:
 
 
 @dataclass(slots=True, kw_only=True)
-class LlmToolResults(ConnectionAction):
-    """Your answer to an LlmToolCalls event: one result per call. The chat then continues."""
+class LLMToolResults(ConnectionAction):
+    """Your answer to an LLMToolCalls event: one result per call. The chat then continues."""
 
     _wire_type_: ClassVar[str] = "LLMToolResults"
 

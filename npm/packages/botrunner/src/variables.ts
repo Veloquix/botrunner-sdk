@@ -83,7 +83,7 @@ export class Variables implements Iterable<[name: string, value: string]> {
    * Gets a value that was stored as JSON, such as an object or array passed to {@link Variables.set}.
    * Returns `undefined` when it is not set or is not JSON. The shape is not checked against `T`.
    */
-  getJson<T = unknown>(name: string): T | undefined {
+  getJSON<T = unknown>(name: string): T | undefined {
     const text = this.get(name);
     if (text === undefined) {
       return undefined;

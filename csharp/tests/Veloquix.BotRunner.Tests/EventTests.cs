@@ -47,10 +47,10 @@ public class EventTests
 
         Assert.Equal("hello", Single<StringAnswerReceived>().Value);
         Assert.True(Single<YesNoAnswerReceived>().Value);
-        Assert.Equal("2", Single<DtmfAnswerReceived>().Key);
+        Assert.Equal("2", Single<DTMFAnswerReceived>().Key);
         Assert.Equal(InvalidReason.Silence, Single<InvalidAnswerReceived>().Reason);
 
-        var nlp = Single<NlpAnswerReceived>();
+        var nlp = Single<NLPAnswerReceived>();
         Assert.Equal("wants to cancel", nlp.Reply);
         Assert.Equal("cancel", nlp.Intent);
         Assert.Equal("42", nlp.Entities["orderId"]);
@@ -62,12 +62,12 @@ public class EventTests
     {
         var call = Single<CallReceived>();
         Assert.True(call.MayBeJunk);
-        Assert.Equal("1", call.SipHeaders["X-A"]);
+        Assert.Equal("1", call.SIPHeaders["X-A"]);
         Assert.Equal("billing question", call.TransferredFrom.Reason);
 
         Assert.Equal(Answerer.Human, Single<OutboundCallStarted>().Answerer);
-        Assert.Equal("hi", Single<SmsReceived>().Text);
-        Assert.Equal(ChannelType.Sms, Single<ChannelClosed>().Channel);
+        Assert.Equal("hi", Single<SMSReceived>().Text);
+        Assert.Equal(ChannelType.SMS, Single<ChannelClosed>().Channel);
         Assert.Equal(30, Single<Stalled>().MaxIdleSeconds);
         Assert.Equal(MissedReason.Closed, Single<ConnectionMissed>().Reason);
         Assert.Equal(Answerer.NotChecked, Single<ConnectionMade>().Answerer);
@@ -97,9 +97,9 @@ public class EventTests
     }
 
     [Fact]
-    public void LlmOutcomesAreFlattened()
+    public void LLMOutcomesAreFlattened()
     {
-        var outcomes = Events.OfType<LlmComplete>().Select(e => e.Outcome).ToList();
+        var outcomes = Events.OfType<LLMComplete>().Select(e => e.Outcome).ToList();
 
         Assert.Equal("BOOKED", outcomes[0].Code);
         Assert.Equal("Tuesday", outcomes[0].Values["day"]);
@@ -109,19 +109,19 @@ public class EventTests
         Assert.True(outcomes[1].IsFailure);
         Assert.Equal("timed out", outcomes[1].Text);
 
-        Assert.Equal("{\"priority\":\"high\"}", outcomes[2].Json);
+        Assert.Equal("{\"priority\":\"high\"}", outcomes[2].JSON);
         Assert.Equal("DONE", outcomes[3].Code);
         Assert.Empty(outcomes[3].Values);
 
-        var first = Events.OfType<LlmComplete>().First();
-        Assert.Equal(Speaker.Llm, first.Transcript[0].Speaker);
+        var first = Events.OfType<LLMComplete>().First();
+        Assert.Equal(Speaker.LLM, first.Transcript[0].Speaker);
         Assert.Equal("booking", first.Transcript[0].Chat);
 
-        var calls = Single<LlmToolCalls>();
+        var calls = Single<LLMToolCalls>();
         Assert.Equal("findSlots", calls.Calls[0].Name);
         Assert.Equal("Tuesday", calls.Calls[0].Parameters["day"]);
 
-        Assert.Equal("billing", Single<NlpAnalysisComplete>().Reply);
+        Assert.Equal("billing", Single<NLPAnalysisComplete>().Reply);
     }
 
     [Fact]

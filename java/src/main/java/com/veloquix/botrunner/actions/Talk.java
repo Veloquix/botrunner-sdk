@@ -14,7 +14,7 @@ public final class Talk extends ConnectionAction<Talk> {
     private String spokenMessage;
 
     @JsonProperty("usesSSML")
-    private boolean usesSsml;
+    private boolean usesSSML;
 
     @JsonProperty("languageCode")
     private String language;
@@ -51,13 +51,13 @@ public final class Talk extends ConnectionAction<Talk> {
     }
 
     /** Returns whether the wording is SSML. */
-    public boolean usesSsml() {
-        return usesSsml;
+    public boolean usesSSML() {
+        return usesSSML;
     }
 
     /** Sets whether the wording is SSML. */
-    public Talk usesSsml(boolean value) {
-        this.usesSsml = value;
+    public Talk usesSSML(boolean value) {
+        this.usesSSML = value;
         return this;
     }
 

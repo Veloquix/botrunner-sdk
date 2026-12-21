@@ -3,15 +3,15 @@ package com.veloquix.botrunner.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** An intent the text can be classified into. */
-public final class NlpIntent {
+public final class NLPIntent {
     @JsonProperty("name")
     private final String name;
 
     @JsonProperty("description")
     private final String description;
 
-    /** Creates the nlp intent from its name and description. */
-    public NlpIntent(String name, String description) {
+    /** Creates the NLP intent from its name and description. */
+    public NLPIntent(String name, String description) {
         this.name = name;
         this.description = description;
     }

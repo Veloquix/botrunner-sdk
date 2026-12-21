@@ -8,15 +8,15 @@ import java.util.List;
 
 /** An outcome's data as a JSON document. */
 @JsonTypeName("JSONOutcomeData")
-public final class JsonOutcomeData extends OutcomeData {
+public final class JSONOutcomeData extends OutcomeData {
     @JsonProperty("schema")
     private String schema;
 
     @JsonProperty("properties")
     private List<TypedField> properties = new ArrayList<>();
 
-    /** Creates the json outcome data with its default settings. */
-    public JsonOutcomeData() {
+    /** Creates the JSON outcome data with its default settings. */
+    public JSONOutcomeData() {
     }
 
     /** Returns a full JSON schema for the response; use this or the properties, not both. */
@@ -25,7 +25,7 @@ public final class JsonOutcomeData extends OutcomeData {
     }
 
     /** Sets a full JSON schema for the response; use this or the properties, not both. */
-    public JsonOutcomeData schema(String value) {
+    public JSONOutcomeData schema(String value) {
         this.schema = value;
         return this;
     }
@@ -36,7 +36,7 @@ public final class JsonOutcomeData extends OutcomeData {
     }
 
     /** Sets the properties of the JSON object to return. */
-    public JsonOutcomeData properties(TypedField... values) {
+    public JSONOutcomeData properties(TypedField... values) {
         this.properties = new ArrayList<>(Arrays.asList(values));
         return this;
     }

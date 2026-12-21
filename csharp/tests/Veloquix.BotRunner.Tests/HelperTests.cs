@@ -88,8 +88,8 @@ public class HelperTests
     [Fact]
     public void Enums_UseBotRunnerNames()
     {
-        Assert.Equal("\"SMS\"", JsonSerializer.Serialize(ChannelType.Sms, Json.Wire));
+        Assert.Equal("\"SMS\"", JsonSerializer.Serialize(ChannelType.SMS, Json.Wire));
         Assert.Equal("\"DTMFAllowed\"", JsonSerializer.Serialize(InputMode.Keypad, Json.Wire));
-        Assert.Equal(ChannelType.Sms, JsonSerializer.Deserialize<ChannelType>("\"sms\"", Json.Wire));
+        Assert.Equal(ChannelType.SMS, JsonSerializer.Deserialize<ChannelType>("\"sms\"", Json.Wire));
     }
 }

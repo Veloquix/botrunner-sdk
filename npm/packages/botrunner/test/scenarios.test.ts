@@ -21,7 +21,7 @@ test("call received: greets and asks", () => {
   expect(conversation.botNumber).toBe("+15559870000");
   expect(conversation.language).toBe("en-US");
   expect(conversation.saveCustomerHistory).toBe(true);
-  expect(event.sipHeaders["X-Campaign"]).toBe("spring");
+  expect(event.SIPHeaders["X-Campaign"]).toBe("spring");
 
   conversation.variables.set("greeted", "yes");
   conversation.tags.add("inbound");
@@ -110,12 +110,12 @@ test("ready: every action", () => {
     channel: "SMS",
     language: "fr-FR",
     voice: "voice-1",
-    usesSsml: true,
+    usesSSML: true,
     connectionId: secondary,
   });
   conversation.playAudio("play", audio, { repeatCount: 2 });
-  conversation.sendDtmf("keys", "1#");
-  conversation.sendSms("text", "Your code is 1234.", { toNumber: "+15550001111" });
+  conversation.sendDTMF("keys", "1#");
+  conversation.sendSMS("text", "Your code is 1234.", { toNumber: "+15550001111" });
   conversation.analyze("analyze", "I want to cancel", {
     instructions: "Why are they calling?",
     intents: [{ name: "cancel", description: "Wants to cancel" }],
@@ -123,7 +123,7 @@ test("ready: every action", () => {
     sensitive: true,
   });
   conversation.add({
-    type: "LlmChat",
+    type: "LLMChat",
     name: "chat",
     chatName: "booking",
     initialMessage: "I need an appointment",
@@ -167,14 +167,14 @@ test("ready: every action", () => {
           { name: "time", description: "The time" },
         ),
         ExpectedOutcome.text("MESSAGE", "Message", "The caller left a message.", "The message, word for word."),
-        ExpectedOutcome.json("TICKET", "Ticket", "A ticket is needed.", { name: "priority", description: "low or high" }),
-        ExpectedOutcome.json("RAW", "Raw", "Raw JSON.", '{"type":"object"}'),
+        ExpectedOutcome.JSON("TICKET", "Ticket", "A ticket is needed.", { name: "priority", description: "low or high" }),
+        ExpectedOutcome.JSON("RAW", "Raw", "Raw JSON.", '{"type":"object"}'),
       ],
       properties: [{ name: "callerName", description: "Dana" }],
     },
   });
   conversation.add({
-    type: "LlmOnePass",
+    type: "LLMOnePass",
     name: "one-pass",
     input: "Tuesday at 3",
     prompt: { path: "prompts/support.json", documentation: { path: "docs/returns.md" } },
@@ -224,7 +224,7 @@ test("ready: every action", () => {
     .showEmailField()
     .showPhoneNumberField()
     .showCallIn({ numberToCall: "+15559870000", instructions: "Keep this chat open." })
-    .withSmsTimeouts({ silenceSeconds: 120, pauseSeconds: 5 });
+    .withSMSTimeouts({ silenceSeconds: 120, pauseSeconds: 5 });
   conversation.end("goodbye");
 
   expectMatches("responses/ready.json", conversation.toResponseJson());

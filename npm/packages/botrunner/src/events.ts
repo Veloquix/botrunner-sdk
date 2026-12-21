@@ -55,14 +55,14 @@ export interface YesNoAnswerReceived extends AnswerBase {
 }
 
 /** A menu option was chosen, by key or by saying one of its keywords. */
-export interface DtmfAnswerReceived extends AnswerBase {
+export interface DTMFAnswerReceived extends AnswerBase {
   type: "DTMFAnswerReceived";
   /** The chosen option's key. */
   key?: string;
 }
 
 /** The answer as interpreted by natural-language understanding. */
-export interface NlpAnswerReceived extends AnswerBase {
+export interface NLPAnswerReceived extends AnswerBase {
   type: "NLPAnswerReceived";
   /** Notes on how the answer was read. */
   judgment?: string;
@@ -73,11 +73,11 @@ export interface NlpAnswerReceived extends AnswerBase {
   /** Extracted values by entity name; nested values are JSON text. */
   entities: Record<string, string>;
   /** How confident the reading is. */
-  confidence?: NlpConfidence;
+  confidence?: NLPConfidence;
 }
 
 /** Self-reported confidence; each member is "complete", "high", "medium", or "not". */
-export interface NlpConfidence {
+export interface NLPConfidence {
   /** Confidence in the intent. */
   intent?: string;
   /** Confidence in the entities. */
@@ -125,7 +125,7 @@ export interface CallReceived extends EventBase {
   /** True when the call looks like spam or an autodialer. */
   mayBeJunk: boolean;
   /** The call's SIP headers. */
-  sipHeaders: Record<string, string>;
+  SIPHeaders: Record<string, string>;
   /** Set when another bot handed this caller over. */
   transferredFrom?: BotTransferOrigin;
 }
@@ -150,7 +150,7 @@ export interface OutboundCallStarted extends EventBase {
 }
 
 /** A text message arrived that is not the answer to an open question. */
-export interface SmsReceived extends EventBase {
+export interface SMSReceived extends EventBase {
   type: "SMSReceived";
   /** The message. */
   text?: string;
@@ -456,12 +456,12 @@ export interface QueueLeft extends EventBase {
 }
 
 /** An LLM chat or one-pass run finished; see `outcome`. */
-export interface LlmComplete extends EventBase {
+export interface LLMComplete extends EventBase {
   type: "LLMComplete";
   /** The chat that finished. */
   chatName?: string;
   /** How it finished. */
-  outcome?: LlmOutcome;
+  outcome?: LLMOutcome;
   /** What was said during the chat. */
   transcript: TranscriptLine[];
 }
@@ -470,13 +470,13 @@ export interface LlmComplete extends EventBase {
  * How an LLM chat finished: one of the outcome codes you declared, with whatever data that outcome
  * carries, or a failure.
  */
-export interface LlmOutcome {
+export interface LLMOutcome {
   /** The outcome's code. */
   code?: string;
   /** The text of a text outcome, or the reason for a failure. */
   text?: string;
   /** The JSON document of a JSON outcome. */
-  json?: string;
+  JSON?: string;
   /** The named values of a values outcome; empty otherwise. */
   values: Record<string, string>;
   /** True when the model gave up or the chat could not be completed. */
@@ -484,10 +484,10 @@ export interface LlmOutcome {
 }
 
 /**
- * The model wants your functions run before it continues. Run them and answer with an LlmToolResults
+ * The model wants your functions run before it continues. Run them and answer with an LLMToolResults
  * action naming the same chat; the chat is paused until you do.
  */
-export interface LlmToolCalls extends EventBase {
+export interface LLMToolCalls extends EventBase {
   type: "LLMToolCalls";
   /** The chat that is waiting. */
   chatName?: string;
@@ -503,8 +503,8 @@ export interface ToolCall {
   parameters: Record<string, string>;
 }
 
-/** The result of an NlpAnalysis action. Members you did not ask for are `undefined`. */
-export interface NlpAnalysisComplete extends EventBase {
+/** The result of an NLPAnalysis action. Members you did not ask for are `undefined`. */
+export interface NLPAnalysisComplete extends EventBase {
   type: "NLPAnalysisComplete";
   /** The name of the analysis this answers. */
   name?: string;
@@ -517,7 +517,7 @@ export interface NlpAnalysisComplete extends EventBase {
   /** Extracted values by entity name; nested values are JSON text. */
   entities: Record<string, string>;
   /** How confident the reading is. */
-  confidence?: NlpConfidence;
+  confidence?: NLPConfidence;
   /** Set when the analysis could not run. */
   error?: string;
 }
@@ -536,8 +536,8 @@ export type Answer =
   | NumericAnswerReceived
   | StringAnswerReceived
   | YesNoAnswerReceived
-  | DtmfAnswerReceived
-  | NlpAnswerReceived
+  | DTMFAnswerReceived
+  | NLPAnswerReceived
   | UserNeedsTime
   | UserIsReady
   | UserWantsHelp
@@ -549,7 +549,7 @@ export type KnownEvent =
   | InvalidAnswerReceived
   | CallReceived
   | OutboundCallStarted
-  | SmsReceived
+  | SMSReceived
   | MessageReceived
   | Ready
   | Stalled
@@ -578,9 +578,9 @@ export type KnownEvent =
   | QueueCallbackAnswered
   | QueueConnected
   | QueueLeft
-  | LlmComplete
-  | LlmToolCalls
-  | NlpAnalysisComplete;
+  | LLMComplete
+  | LLMToolCalls
+  | NLPAnalysisComplete;
 
 /** The `type` of every event this version of the SDK knows. */
 export type EventType = KnownEvent["type"];

@@ -31,7 +31,7 @@ export {
   type KnownCustomer,
   type PastConversation,
   type PhoneChannel,
-  type SmsChannel,
+  type SMSChannel,
   type TranscriptLine,
 } from "./models.js";
 export { Placeholder } from "./placeholder.js";

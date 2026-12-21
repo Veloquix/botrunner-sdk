@@ -7,8 +7,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * A function your bot implements. When the model calls it you receive an LlmToolCalls event with the
- * parameters it chose; answer with {@link LlmToolResults}.
+ * A function your bot implements. When the model calls it you receive an LLMToolCalls event with the
+ * parameters it chose; answer with {@link LLMToolResults}.
  */
 @JsonTypeName("FunctionCall")
 public final class FunctionCall extends Tool {

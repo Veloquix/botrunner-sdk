@@ -13,7 +13,7 @@ public final class AskQuestion extends Question<AskQuestion> {
     private String spokenMessage;
 
     @JsonProperty("usesSSML")
-    private boolean usesSsml;
+    private boolean usesSSML;
 
     @JsonProperty("voice")
     private String voice;
@@ -44,13 +44,13 @@ public final class AskQuestion extends Question<AskQuestion> {
     }
 
     /** Returns whether the wording is SSML. */
-    public boolean usesSsml() {
-        return usesSsml;
+    public boolean usesSSML() {
+        return usesSSML;
     }
 
     /** Sets whether the wording is SSML. */
-    public AskQuestion usesSsml(boolean value) {
-        this.usesSsml = value;
+    public AskQuestion usesSSML(boolean value) {
+        this.usesSSML = value;
         return this;
     }
 

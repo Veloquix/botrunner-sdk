@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * A text message arrived that is not the answer to an open question.
  */
-public record SmsReceived(
+public record SMSReceived(
         String type,
         UUID connectionId,
         ChannelType channel,

@@ -13,16 +13,16 @@ namespace Veloquix.BotRunner.Actions;
 [JsonDerivedType(typeof(AskQuestion), "AskQuestion")]
 [JsonDerivedType(typeof(AskAudio), "Ask")]
 [JsonDerivedType(typeof(PlayAudio), "PlayAudio")]
-[JsonDerivedType(typeof(SendDtmf), "SendDTMF")]
-[JsonDerivedType(typeof(SendSms), "SendSMS")]
+[JsonDerivedType(typeof(SendDTMF), "SendDTMF")]
+[JsonDerivedType(typeof(SendSMS), "SendSMS")]
 [JsonDerivedType(typeof(ClearAudio), "ClearAudio")]
 [JsonDerivedType(typeof(CloseChannel), "CloseChannel")]
 [JsonDerivedType(typeof(EndConversation), "EndConversation")]
 [JsonDerivedType(typeof(RecordMessage), "RecordMessage")]
-[JsonDerivedType(typeof(NlpAnalysis), "NLPAnalysis")]
-[JsonDerivedType(typeof(LlmChat), "LLMHandling")]
-[JsonDerivedType(typeof(LlmOnePass), "LLMOnePass")]
-[JsonDerivedType(typeof(LlmToolResults), "LLMToolResults")]
+[JsonDerivedType(typeof(NLPAnalysis), "NLPAnalysis")]
+[JsonDerivedType(typeof(LLMChat), "LLMHandling")]
+[JsonDerivedType(typeof(LLMOnePass), "LLMOnePass")]
+[JsonDerivedType(typeof(LLMToolResults), "LLMToolResults")]
 [JsonDerivedType(typeof(BackgroundListener), "BackgroundListener")]
 [JsonDerivedType(typeof(StopListener), "StopListener")]
 [JsonDerivedType(typeof(DialConnection), "DialConnection")]
@@ -53,7 +53,7 @@ public sealed class Talk : ConnectionAction
     /// <summary>Optional phone-only wording, for pronunciation hints or SSML.</summary>
     public string SpokenMessage { get; set; }
     [JsonPropertyName("usesSSML")]
-    public bool UsesSsml { get; set; }
+    public bool UsesSSML { get; set; }
     /// <summary>Defaults to the conversation's language.</summary>
     public string LanguageCode { get; set; }
     /// <summary>Defaults to the channel the conversation is happening on.</summary>
@@ -78,13 +78,13 @@ public sealed class PlayAudio : ConnectionAction
 }
 
 /// <summary>Presses phone keys on the call, in order: 0-9, *, #, A-D.</summary>
-public sealed class SendDtmf : ConnectionAction
+public sealed class SendDTMF : ConnectionAction
 {
     public string Keys { get; set; }
 }
 
 /// <summary>Sends a one-off text message that expects no reply.</summary>
-public sealed class SendSms : BotAction
+public sealed class SendSMS : BotAction
 {
     /// <summary>Leave null to text the person the bot is talking to.</summary>
     public string ToNumber { get; set; }

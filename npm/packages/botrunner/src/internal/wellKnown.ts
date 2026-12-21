@@ -2,7 +2,7 @@
 export const WellKnown = {
   defaultLanguage: "en-US",
   audioFormat: "Raw16bit8kPCM",
-  llmFailureCode: "FAILURE",
+  LLMFailureCode: "FAILURE",
   emptyId: "00000000-0000-0000-0000-000000000000",
 
   currentLanguage: "CurrentLanguage",

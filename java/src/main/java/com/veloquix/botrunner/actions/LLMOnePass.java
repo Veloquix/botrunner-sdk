@@ -5,11 +5,11 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 
 /**
  * One input, one answer, no conversation: the model never speaks to the person. It may call tools and
- * then returns one of the expected outcomes as an LlmComplete event. Good for a judgement call inside a
+ * then returns one of the expected outcomes as an LLMComplete event. Good for a judgement call inside a
  * scripted bot.
  */
 @JsonTypeName("LLMOnePass")
-public final class LlmOnePass extends ConnectionAction<LlmOnePass> {
+public final class LLMOnePass extends ConnectionAction<LLMOnePass> {
     @JsonProperty("chatName")
     private String chatName = "";
 
@@ -25,8 +25,8 @@ public final class LlmOnePass extends ConnectionAction<LlmOnePass> {
     @JsonProperty("sensitive")
     private boolean sensitive;
 
-    /** Creates the llm one pass from its name, prompt and input. */
-    public LlmOnePass(String name, Prompt prompt, String input) {
+    /** Creates the LLM one pass from its name, prompt and input. */
+    public LLMOnePass(String name, Prompt prompt, String input) {
         super(name);
         this.prompt = prompt;
         this.input = input;
@@ -38,7 +38,7 @@ public final class LlmOnePass extends ConnectionAction<LlmOnePass> {
     }
 
     /** Sets the name that identifies the run in later events; defaults to the action name. */
-    public LlmOnePass chatName(String value) {
+    public LLMOnePass chatName(String value) {
         this.chatName = value;
         return this;
     }
@@ -59,7 +59,7 @@ public final class LlmOnePass extends ConnectionAction<LlmOnePass> {
     }
 
     /** Sets the most tool rounds before the run is failed. */
-    public LlmOnePass maxRounds(int value) {
+    public LLMOnePass maxRounds(int value) {
         this.maxRounds = value;
         return this;
     }
@@ -70,7 +70,7 @@ public final class LlmOnePass extends ConnectionAction<LlmOnePass> {
     }
 
     /** Sets whether the run may involve sensitive information. */
-    public LlmOnePass sensitive(boolean value) {
+    public LLMOnePass sensitive(boolean value) {
         this.sensitive = value;
         return this;
     }

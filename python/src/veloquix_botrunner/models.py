@@ -23,7 +23,7 @@ class PhoneChannel:
 
 
 @dataclass(slots=True, kw_only=True)
-class SmsChannel:
+class SMSChannel:
     """The text message exchange on a connection."""
 
     user_number: str | None = None
@@ -47,7 +47,7 @@ class Channels:
     """The channels open on a connection; a channel that is not open is None."""
 
     phone: PhoneChannel | None = None
-    sms: SmsChannel | None = None
+    sms: SMSChannel | None = None
     chat: ChatChannel | None = None
 
 

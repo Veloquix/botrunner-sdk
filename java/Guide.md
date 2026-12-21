@@ -54,17 +54,17 @@ Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMi
 
 ## Language models
 
-Queue `LlmChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LlmComplete`.
+Queue `LLMChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LLMComplete`.
 
 ```java
-conversation.add(new LlmChat("book", new Prompt()
+conversation.add(new LLMChat("book", new Prompt()
         .topic("Book an appointment for the caller.")
         .tools(new RequestInput())
         .outcomes(ExpectedOutcome.values("BOOKED", "Booked", "An appointment was agreed.",
                 new Field("day", "The day"), new Field("time", "The time")))));
 ```
 
-To let the model call your code, add a `FunctionCall` tool. Handle `LlmToolCalls` and return the results with `answerToolCalls`.
+To let the model call your code, add a `FunctionCall` tool. Handle `LLMToolCalls` and return the results with `answerToolCalls`.
 
 ## Application secrets and files
 

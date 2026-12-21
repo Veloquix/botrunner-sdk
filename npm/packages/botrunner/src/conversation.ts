@@ -2,8 +2,8 @@ import type {
   AskAudio,
   AskQuestion,
   BotAction,
-  NlpEntity,
-  NlpIntent,
+  NLPEntity,
+  NLPIntent,
   QuestionAction,
   ToolResult,
 } from "./actions.js";
@@ -45,7 +45,7 @@ export interface SayOptions {
   /** A specific speech voice; leave out for the default. */
   voice?: string | undefined;
   /** Whether the wording is SSML. */
-  usesSsml?: boolean | undefined;
+  usesSSML?: boolean | undefined;
   /** The connection to speak to; defaults to the primary connection. */
   connectionId?: string | undefined;
 }
@@ -163,12 +163,12 @@ export class Conversation {
 
   /** The person's phone number, from the call or text channel. */
   get userNumber(): string | undefined {
-    return this.primary.channels.phone?.userNumber ?? this.primary.channels.sms?.userNumber;
+    return this.primary.channels.phone?.userNumber ?? this.primary.channels.SMS?.userNumber;
   }
 
   /** The bot's phone number the person called or texted. */
   get botNumber(): string | undefined {
-    return this.primary.channels.phone?.botNumber ?? this.primary.channels.sms?.botNumber;
+    return this.primary.channels.phone?.botNumber ?? this.primary.channels.SMS?.botNumber;
   }
 
   /** What is known about the person from earlier conversations; `undefined` when nothing was looked up. */
@@ -335,13 +335,13 @@ export class Conversation {
   }
 
   /** Presses phone keys on the call, e.g. to get through another system's menu. */
-  sendDtmf(name: string, keys: string, options: { connectionId?: string | undefined } = {}): this {
-    return this.add({ type: "SendDtmf", name, keys, ...options });
+  sendDTMF(name: string, keys: string, options: { connectionId?: string | undefined } = {}): this {
+    return this.add({ type: "SendDTMF", name, keys, ...options });
   }
 
   /** Sends a one-off text message, to the person the bot is talking to unless `options.toNumber` is given. */
-  sendSms(name: string, message: string, options: { toNumber?: string | undefined } = {}): this {
-    return this.add({ type: "SendSms", name, message, ...options });
+  sendSMS(name: string, message: string, options: { toNumber?: string | undefined } = {}): this {
+    return this.add({ type: "SendSMS", name, message, ...options });
   }
 
   /**
@@ -353,17 +353,17 @@ export class Conversation {
     text: string,
     options: {
       instructions?: string | undefined;
-      intents?: NlpIntent[] | undefined;
-      entities?: NlpEntity[] | undefined;
+      intents?: NLPIntent[] | undefined;
+      entities?: NLPEntity[] | undefined;
       sensitive?: boolean | undefined;
     } = {},
   ): this {
-    return this.add({ type: "NlpAnalysis", name, text, ...options });
+    return this.add({ type: "NLPAnalysis", name, text, ...options });
   }
 
   /** Answers an LLMToolCalls event with the results of the functions the model asked for. */
   answerToolCalls(name: string, chatName: string, ...results: ToolResult[]): this {
-    return this.add({ type: "LlmToolResults", name, chatName, results });
+    return this.add({ type: "LLMToolResults", name, chatName, results });
   }
 
   /**
@@ -488,7 +488,7 @@ export class Conversation {
   }
 
   /**
-   * Queues any action. Use this for the ones without a shortcut method, such as an `LlmChat`. A
+   * Queues any action. Use this for the ones without a shortcut method, such as an `LLMChat`. A
    * missing language or channel is filled in from the conversation.
    */
   add(action: BotAction): this {
@@ -621,7 +621,7 @@ export class Conversation {
           allowedInputs: [...(action.allowedInputs ?? [])],
         };
       }
-      case "LlmChat":
+      case "LLMChat":
         return { ...action, channelType: this.channelOrDefault(action.channelType) };
       case "BackgroundListener":
         return { ...action, languageCode: action.languageCode ?? this.language };
@@ -640,11 +640,11 @@ export class Conversation {
     }
 
     const channels = this.primary.channels;
-    if (channels.phone && !channels.sms) {
+    if (channels.phone && !channels.SMS) {
       return "Phone";
     }
 
-    if (channels.sms && !channels.phone) {
+    if (channels.SMS && !channels.phone) {
       return "SMS";
     }
 
@@ -704,7 +704,7 @@ function spoken(options: SayOptions) {
     channelType: options.channel,
     languageCode: options.language,
     voice: options.voice,
-    usesSsml: options.usesSsml,
+    usesSSML: options.usesSSML,
     connectionId: options.connectionId,
   };
 }

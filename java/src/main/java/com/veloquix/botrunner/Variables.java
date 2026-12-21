@@ -93,7 +93,7 @@ public final class Variables {
      * Gets a value converted to {@code type}: text, numbers, booleans, ids and enums are parsed from their
      * plain text, anything else is read as JSON. Empty when it is not set or cannot be read.
      */
-    public <T> Optional<T> getJson(String name, Class<T> type) {
+    public <T> Optional<T> getJSON(String name, Class<T> type) {
         String text = get(name);
         if (text == null) {
             return Optional.empty();
@@ -108,7 +108,7 @@ public final class Variables {
 
     /**
      * Sets a value. Text is stored as it is, booleans, numbers, ids and enums as plain text, and anything
-     * else as JSON; read it back with {@link #getJson(String, Class)}. Setting null removes the variable.
+     * else as JSON; read it back with {@link #getJSON(String, Class)}. Setting null removes the variable.
      * A variable that already exists keeps how it is treated (sensitive, shared with an agent).
      */
     public void set(String name, Object value) {

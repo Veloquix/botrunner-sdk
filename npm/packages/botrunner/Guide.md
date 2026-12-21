@@ -56,11 +56,11 @@ Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMi
 
 ## Language models
 
-Queue `LlmChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LLMComplete`.
+Queue `LLMChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LLMComplete`.
 
 ```ts
 conversation.add({
-  type: "LlmChat",
+  type: "LLMChat",
   name: "book",
   prompt: {
     topic: "Book an appointment for the caller.",

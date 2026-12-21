@@ -54,10 +54,10 @@ Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMi
 
 ## Language models
 
-Queue `LlmChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LlmComplete`.
+Queue `LLMChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LLMComplete`.
 
 ```csharp
-conversation.Add(new LlmChat
+conversation.Add(new LLMChat
 {
     Name = "book",
     Prompt = new Prompt
@@ -73,7 +73,7 @@ conversation.Add(new LlmChat
 });
 ```
 
-To let the model call your code, add a `FunctionCall` tool. Handle `LlmToolCalls` and return the results with `AnswerToolCalls`.
+To let the model call your code, add a `FunctionCall` tool. Handle `LLMToolCalls` and return the results with `AnswerToolCalls`.
 
 ## Application secrets and files
 

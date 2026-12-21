@@ -14,7 +14,7 @@ from veloquix_botrunner import (
     Conversation,
     ConversationEnded,
     Languages,
-    LlmChat,
+    LLMChat,
     MessageCatalog,
     placeholder,
 )
@@ -159,7 +159,7 @@ def test_ask_on_a_channel_that_is_not_open_raises() -> None:
 
 def test_incomplete_actions_are_rejected() -> None:
     conversation = call()
-    conversation.add(LlmChat(name="chat"))
+    conversation.add(LLMChat(name="chat"))
 
     with pytest.raises(BotRunnerError, match="chat"):
         conversation.to_response_json()

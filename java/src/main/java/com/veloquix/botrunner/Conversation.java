@@ -13,16 +13,16 @@ import com.veloquix.botrunner.actions.EndConversation;
 import com.veloquix.botrunner.actions.EnterQueue;
 import com.veloquix.botrunner.actions.KeywordTrigger;
 import com.veloquix.botrunner.actions.LeaveQueue;
-import com.veloquix.botrunner.actions.LlmChat;
-import com.veloquix.botrunner.actions.LlmOnePass;
-import com.veloquix.botrunner.actions.LlmToolResults;
-import com.veloquix.botrunner.actions.NlpAnalysis;
+import com.veloquix.botrunner.actions.LLMChat;
+import com.veloquix.botrunner.actions.LLMOnePass;
+import com.veloquix.botrunner.actions.LLMToolResults;
+import com.veloquix.botrunner.actions.NLPAnalysis;
 import com.veloquix.botrunner.actions.PlayAudio;
 import com.veloquix.botrunner.actions.Question;
 import com.veloquix.botrunner.actions.RecordMessage;
 import com.veloquix.botrunner.actions.RequestCallback;
-import com.veloquix.botrunner.actions.SendDtmf;
-import com.veloquix.botrunner.actions.SendSms;
+import com.veloquix.botrunner.actions.SendDTMF;
+import com.veloquix.botrunner.actions.SendSMS;
 import com.veloquix.botrunner.actions.StopListener;
 import com.veloquix.botrunner.actions.Talk;
 import com.veloquix.botrunner.actions.ToolResult;
@@ -200,7 +200,7 @@ public final class Conversation {
             return channels.phone().userNumber();
         }
 
-        return channels.sms() != null ? channels.sms().userNumber() : null;
+        return channels.SMS() != null ? channels.SMS().userNumber() : null;
     }
 
     /** The bot's phone number the person called or texted. */
@@ -210,7 +210,7 @@ public final class Conversation {
             return channels.phone().botNumber();
         }
 
-        return channels.sms() != null ? channels.sms().botNumber() : null;
+        return channels.SMS() != null ? channels.SMS().botNumber() : null;
     }
 
     /** The conversation's variables. */
@@ -402,26 +402,26 @@ public final class Conversation {
     }
 
     /** Presses phone keys on the call, e.g. to get through another system's menu. */
-    public SendDtmf sendDtmf(String name, String keys) {
-        return queue(new SendDtmf(name, keys));
+    public SendDTMF sendDTMF(String name, String keys) {
+        return queue(new SendDTMF(name, keys));
     }
 
     /** Sends a one-off text message, to the person the bot is talking to unless you set a number on it. */
-    public SendSms sendSms(String name, String message) {
-        return queue(new SendSms(name, message));
+    public SendSMS sendSMS(String name, String message) {
+        return queue(new SendSMS(name, message));
     }
 
     /**
      * Interprets text you already have without saying anything; the result arrives as an
-     * NlpAnalysisComplete event. Set instructions, intents, entities, or any mix on the returned action.
+     * NLPAnalysisComplete event. Set instructions, intents, entities, or any mix on the returned action.
      */
-    public NlpAnalysis analyze(String name, String text) {
-        return queue(new NlpAnalysis(name, text));
+    public NLPAnalysis analyze(String name, String text) {
+        return queue(new NLPAnalysis(name, text));
     }
 
-    /** Answers an LlmToolCalls event with the results of the functions the model asked for. */
-    public LlmToolResults answerToolCalls(String name, String chatName, ToolResult... results) {
-        return queue(new LlmToolResults(name, chatName, results));
+    /** Answers an LLMToolCalls event with the results of the functions the model asked for. */
+    public LLMToolResults answerToolCalls(String name, String chatName, ToolResult... results) {
+        return queue(new LLMToolResults(name, chatName, results));
     }
 
     /**
@@ -497,7 +497,7 @@ public final class Conversation {
     }
 
     /**
-     * Queues any action. Use this for the ones without a shortcut method, such as an {@code LlmChat}.
+     * Queues any action. Use this for the ones without a shortcut method, such as an {@code LLMChat}.
      * A missing language or channel is filled in from the conversation.
      */
     public Conversation add(BotAction action) {
@@ -519,7 +519,7 @@ public final class Conversation {
                 question.channel(orDefault(question.channel()));
                 requireOpenChannel(question);
             }
-            case LlmChat chat -> chat.channel(orDefault(chat.channel()));
+            case LLMChat chat -> chat.channel(orDefault(chat.channel()));
             case BackgroundListener listener -> {
                 if (listener.language() == null) {
                     listener.language(language());
@@ -658,11 +658,11 @@ public final class Conversation {
         }
 
         Channels channels = primary.channels();
-        if (channels.phone() != null && channels.sms() == null) {
+        if (channels.phone() != null && channels.SMS() == null) {
             return ChannelType.PHONE;
         }
 
-        if (channels.sms() != null && channels.phone() == null) {
+        if (channels.SMS() != null && channels.phone() == null) {
             return ChannelType.SMS;
         }
 
@@ -746,12 +746,12 @@ public final class Conversation {
             case AskQuestion question when question.message() == null -> "a message";
             case AskAudio question when isEmpty(question.audio()) -> "audio";
             case PlayAudio play when isEmpty(play.audio()) -> "audio";
-            case SendDtmf dtmf when dtmf.keys() == null || dtmf.keys().isEmpty() -> "keys";
-            case NlpAnalysis analysis when analysis.text() == null -> "text";
-            case LlmChat chat when chat.prompt() == null -> "a prompt";
-            case LlmOnePass pass when pass.prompt() == null -> "a prompt";
-            case LlmOnePass pass when pass.input() == null -> "input";
-            case LlmToolResults results when results.chatName() == null || results.chatName().isEmpty() -> "a chat name";
+            case SendDTMF dtmf when dtmf.keys() == null || dtmf.keys().isEmpty() -> "keys";
+            case NLPAnalysis analysis when analysis.text() == null -> "text";
+            case LLMChat chat when chat.prompt() == null -> "a prompt";
+            case LLMOnePass pass when pass.prompt() == null -> "a prompt";
+            case LLMOnePass pass when pass.input() == null -> "input";
+            case LLMToolResults results when results.chatName() == null || results.chatName().isEmpty() -> "a chat name";
             default -> null;
         };
 

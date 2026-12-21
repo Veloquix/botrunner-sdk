@@ -7,12 +7,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The result of an NlpAnalysis action. Members you did not ask for are null. {@code name} is the
+ * The result of an NLPAnalysis action. Members you did not ask for are null. {@code name} is the
  * name of the analysis this answers, {@code reply} the reply to the instructions you gave, {@code
  * intent} one of the intents you offered or "none", {@code entities} the extracted values by entity
  * name with nested values as JSON text, and {@code error} is set when the analysis could not run.
  */
-public record NlpAnalysisComplete(
+public record NLPAnalysisComplete(
         String type,
         UUID connectionId,
         ChannelType channel,
@@ -21,10 +21,10 @@ public record NlpAnalysisComplete(
         @JsonProperty("answer") String reply,
         String intent,
         Map<String, String> entities,
-        NlpConfidence confidence,
+        NLPConfidence confidence,
         String error) implements BotEvent {
     /** Replaces members BotRunner left out with their empty values. */
-    public NlpAnalysisComplete {
+    public NLPAnalysisComplete {
         entities = Defaults.map(entities);
     }
 }

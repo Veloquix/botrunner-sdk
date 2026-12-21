@@ -5,11 +5,11 @@ using System.Text.Json.Serialization;
 namespace Veloquix.BotRunner.Actions;
 
 /// <summary>An intent the text can be classified into.</summary>
-public sealed class NlpIntent
+public sealed class NLPIntent
 {
-    public NlpIntent() { }
+    public NLPIntent() { }
 
-    public NlpIntent(string name, string description)
+    public NLPIntent(string name, string description)
     {
         Name = name;
         Description = description;
@@ -20,11 +20,11 @@ public sealed class NlpIntent
 }
 
 /// <summary>A value to pull out of the text.</summary>
-public sealed class NlpEntity
+public sealed class NLPEntity
 {
-    public NlpEntity() { }
+    public NLPEntity() { }
 
-    public NlpEntity(string name, string description = null, string dataType = "string", bool required = false)
+    public NLPEntity(string name, string description = null, string dataType = "string", bool required = false)
     {
         Name = name;
         Description = description;
@@ -39,32 +39,32 @@ public sealed class NlpEntity
     /// <summary>Restricts the value to one of these.</summary>
     public List<string> AllowedValues { get; set; }
     /// <summary>Nested members when the data type is object.</summary>
-    public List<NlpEntity> Properties { get; set; }
+    public List<NLPEntity> Properties { get; set; }
     public bool Required { get; set; }
 }
 
 /// <summary>
 /// Interprets text you already have, without saying anything: follow instructions, pick an intent,
-/// extract entities, or any mix. The result arrives as an NlpAnalysisComplete event.
+/// extract entities, or any mix. The result arrives as an NLPAnalysisComplete event.
 /// </summary>
-public sealed class NlpAnalysis : ConnectionAction
+public sealed class NLPAnalysis : ConnectionAction
 {
     public string Text { get; set; }
     /// <summary>What you want to learn about the text, in plain language.</summary>
     public string Instructions { get; set; }
-    public List<NlpIntent> Intents { get; set; } = [];
-    public List<NlpEntity> Entities { get; set; } = [];
+    public List<NLPIntent> Intents { get; set; } = [];
+    public List<NLPEntity> Entities { get; set; } = [];
     /// <summary>Set when the text may contain sensitive information.</summary>
     public bool Sensitive { get; set; }
 }
 
 /// <summary>
 /// Hands a stretch of the conversation to a language model. The model talks with the person, may call
-/// the tools in the <see cref="Prompt"/> (LlmToolCalls events, answered with <see cref="LlmToolResults"/>),
-/// and finishes with an LlmComplete event carrying one of the expected outcomes. Include a
+/// the tools in the <see cref="Prompt"/> (LLMToolCalls events, answered with <see cref="LLMToolResults"/>),
+/// and finishes with an LLMComplete event carrying one of the expected outcomes. Include a
 /// <see cref="RequestInput"/> tool so the model can converse.
 /// </summary>
-public sealed class LlmChat : ConnectionAction
+public sealed class LLMChat : ConnectionAction
 {
     /// <summary>Identifies the chat in later events; defaults to the action name.</summary>
     public string ChatName { get; set; } = string.Empty;
@@ -92,10 +92,10 @@ public sealed class LlmChat : ConnectionAction
 
 /// <summary>
 /// One input, one answer, no conversation: the model never speaks to the person. It may call tools and
-/// then returns one of the expected outcomes as an LlmComplete event. Good for a judgement call inside
+/// then returns one of the expected outcomes as an LLMComplete event. Good for a judgement call inside
 /// a scripted bot.
 /// </summary>
-public sealed class LlmOnePass : ConnectionAction
+public sealed class LLMOnePass : ConnectionAction
 {
     /// <summary>Identifies the run in later events; defaults to the action name.</summary>
     public string ChatName { get; set; } = string.Empty;
@@ -109,8 +109,8 @@ public sealed class LlmOnePass : ConnectionAction
     public bool Sensitive { get; set; }
 }
 
-/// <summary>Your answer to an LlmToolCalls event: one result per call. The chat then continues.</summary>
-public sealed class LlmToolResults : ConnectionAction
+/// <summary>Your answer to an LLMToolCalls event: one result per call. The chat then continues.</summary>
+public sealed class LLMToolResults : ConnectionAction
 {
     public string ChatName { get; set; }
     public List<ToolResult> Results { get; set; } = [];
@@ -260,8 +260,8 @@ public sealed class DocumentSearch : Tool
 }
 
 /// <summary>
-/// A function your bot implements. When the model calls it you receive an LlmToolCalls event with the
-/// parameters it chose; answer with <see cref="LlmToolResults"/>.
+/// A function your bot implements. When the model calls it you receive an LLMToolCalls event with the
+/// parameters it chose; answer with <see cref="LLMToolResults"/>.
 /// </summary>
 public sealed class FunctionCall : Tool
 {
@@ -299,7 +299,7 @@ public sealed class TypedField : Field
 }
 
 /// <summary>
-/// One way an LLM chat can finish. The code comes back on the LlmComplete event so you can branch on it.
+/// One way an LLM chat can finish. The code comes back on the LLMComplete event so you can branch on it.
 /// </summary>
 public sealed class ExpectedOutcome
 {
@@ -317,19 +317,19 @@ public sealed class ExpectedOutcome
         => new() { Code = code, Name = name, Description = description, Data = new ValuesOutcomeData { Values = values.ToList() } };
 
     /// <summary>An outcome that returns a JSON document matching the JSON schema you give.</summary>
-    public static ExpectedOutcome Json(string code, string name, string description, string schema)
-        => new() { Code = code, Name = name, Description = description, Data = new JsonOutcomeData { Schema = schema } };
+    public static ExpectedOutcome JSON(string code, string name, string description, string schema)
+        => new() { Code = code, Name = name, Description = description, Data = new JSONOutcomeData { Schema = schema } };
 
     /// <summary>An outcome that returns a JSON object with the listed properties.</summary>
-    public static ExpectedOutcome Json(string code, string name, string description, params TypedField[] properties)
-        => new() { Code = code, Name = name, Description = description, Data = new JsonOutcomeData { Properties = properties.ToList() } };
+    public static ExpectedOutcome JSON(string code, string name, string description, params TypedField[] properties)
+        => new() { Code = code, Name = name, Description = description, Data = new JSONOutcomeData { Properties = properties.ToList() } };
 }
 
 /// <summary>The shape of the data an outcome returns.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(TextOutcomeData), "StringOutcomeData")]
 [JsonDerivedType(typeof(ValuesOutcomeData), "KVPsOutcomeData")]
-[JsonDerivedType(typeof(JsonOutcomeData), "JSONOutcomeData")]
+[JsonDerivedType(typeof(JSONOutcomeData), "JSONOutcomeData")]
 public abstract class OutcomeData;
 
 /// <summary>The outcome returns a piece of text.</summary>
@@ -347,7 +347,7 @@ public sealed class ValuesOutcomeData : OutcomeData
 }
 
 /// <summary>The outcome returns a JSON document.</summary>
-public sealed class JsonOutcomeData : OutcomeData
+public sealed class JSONOutcomeData : OutcomeData
 {
     /// <summary>A full JSON schema for the response. Use this or <see cref="Properties"/>, not both.</summary>
     public string Schema { get; set; }

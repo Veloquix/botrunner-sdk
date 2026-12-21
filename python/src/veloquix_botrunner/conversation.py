@@ -28,18 +28,18 @@ from .actions import (
     EnterQueue,
     KeywordTrigger,
     LeaveQueue,
-    LlmChat,
-    LlmOnePass,
-    LlmToolResults,
-    NlpAnalysis,
-    NlpEntity,
-    NlpIntent,
+    LLMChat,
+    LLMOnePass,
+    LLMToolResults,
+    NLPAnalysis,
+    NLPEntity,
+    NLPIntent,
     PlayAudio,
     Question,
     RecordMessage,
     RequestCallback,
-    SendDtmf,
-    SendSms,
+    SendDTMF,
+    SendSMS,
     StopListener,
     Talk,
     ToolResult,
@@ -431,11 +431,11 @@ class Conversation:
 
     def send_dtmf(self, name: str, keys: str, *, connection_id: UUID | None = None) -> Self:
         """Press phone keys on the call, e.g. to get through another system's menu."""
-        return self.add(SendDtmf(name=name, keys=keys, connection_id=connection_id or EMPTY_ID))
+        return self.add(SendDTMF(name=name, keys=keys, connection_id=connection_id or EMPTY_ID))
 
     def send_sms(self, name: str, message: str, *, to_number: str | None = None) -> Self:
         """Send a one-off text message, to the person the bot is talking to unless a number is given."""
-        return self.add(SendSms(name=name, message=message, to_number=to_number))
+        return self.add(SendSMS(name=name, message=message, to_number=to_number))
 
     def analyze(
         self,
@@ -443,17 +443,17 @@ class Conversation:
         text: str,
         *,
         instructions: str | None = None,
-        intents: Iterable[NlpIntent] | None = None,
-        entities: Iterable[NlpEntity] | None = None,
+        intents: Iterable[NLPIntent] | None = None,
+        entities: Iterable[NLPEntity] | None = None,
         sensitive: bool = False,
     ) -> Self:
         """Interpret text you already have without saying anything.
 
-        The result arrives as an NlpAnalysisComplete event. Give instructions, intents, entities, or any
+        The result arrives as an NLPAnalysisComplete event. Give instructions, intents, entities, or any
         mix.
         """
         return self.add(
-            NlpAnalysis(
+            NLPAnalysis(
                 name=name,
                 text=text,
                 instructions=instructions,
@@ -464,8 +464,8 @@ class Conversation:
         )
 
     def answer_tool_calls(self, name: str, chat_name: str, *results: ToolResult) -> Self:
-        """Answer an LlmToolCalls event with the results of the functions the model asked for."""
-        return self.add(LlmToolResults(name=name, chat_name=chat_name, results=list(results)))
+        """Answer an LLMToolCalls event with the results of the functions the model asked for."""
+        return self.add(LLMToolResults(name=name, chat_name=chat_name, results=list(results)))
 
     def listen(
         self,
@@ -600,7 +600,7 @@ class Conversation:
     def add(self, action: BotAction) -> Self:
         """Queue any action.
 
-        Use this for the ones without a shortcut method, such as an ``LlmChat``. A missing language or
+        Use this for the ones without a shortcut method, such as an ``LLMChat``. A missing language or
         channel is filled in from the conversation.
         """
         match action:
@@ -614,7 +614,7 @@ class Conversation:
                 action.channel_type = self._or_default(action.channel_type)
                 if action.connection_id == EMPTY_ID:
                     self._require_open_channel(action.channel_type)
-            case LlmChat():
+            case LLMChat():
                 action.channel_type = self._or_default(action.channel_type)
             case BackgroundListener(language_code=None):
                 action.language_code = self.language
@@ -759,15 +759,15 @@ def _check(action: BotAction) -> None:
             missing = "audio"
         case AskAudio(output=AudioOutput(audio=None | b"")):
             missing = "audio"
-        case SendDtmf(keys=None | ""):
+        case SendDTMF(keys=None | ""):
             missing = "keys"
-        case NlpAnalysis(text=None):
+        case NLPAnalysis(text=None):
             missing = "text"
-        case LlmChat(prompt=None) | LlmOnePass(prompt=None):
+        case LLMChat(prompt=None) | LLMOnePass(prompt=None):
             missing = "a prompt"
-        case LlmOnePass(input=None):
+        case LLMOnePass(input=None):
             missing = "input"
-        case LlmToolResults(chat_name=None | ""):
+        case LLMToolResults(chat_name=None | ""):
             missing = "a chat name"
 
     if missing is not None:

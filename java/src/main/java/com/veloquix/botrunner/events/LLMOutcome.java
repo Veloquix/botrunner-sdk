@@ -12,14 +12,14 @@ import java.util.Map;
  * How an LLM chat finished: one of the outcome codes you declared, with whatever data that outcome
  * carries, or a failure.
  */
-public final class LlmOutcome {
+public final class LLMOutcome {
     private final String code;
     private final String text;
     private final String json;
     private final Map<String, String> values;
 
     @JsonCreator
-    LlmOutcome(
+    LLMOutcome(
             @JsonProperty("code") String code,
             @JsonProperty("data") String text,
             @JsonProperty("json") String json,
@@ -49,7 +49,7 @@ public final class LlmOutcome {
     }
 
     /** The JSON document of a JSON outcome. */
-    public String json() {
+    public String JSON() {
         return json;
     }
 

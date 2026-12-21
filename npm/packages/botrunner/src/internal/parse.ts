@@ -1,11 +1,11 @@
-import type { AnswerBase, BotEvent, EventBase, EventType, KnownEvent, LlmOutcome, NlpConfidence } from "../events.js";
+import type { AnswerBase, BotEvent, EventBase, EventType, KnownEvent, LLMOutcome, NLPConfidence } from "../events.js";
 import type {
   Channels,
   ChatChannel,
   Connection,
   CustomerHistory,
   PhoneChannel,
-  SmsChannel,
+  SMSChannel,
   TranscriptLine,
 } from "../models.js";
 import {
@@ -142,7 +142,7 @@ function parseKnownEvent(type: EventType, base: Omit<EventBase, "type">, r: Read
         ...base,
         type,
         mayBeJunk: r.boolean("mayBeJunk"),
-        sipHeaders: r.record("sipHeaders"),
+        SIPHeaders: r.record("sipHeaders"),
         transferredFrom: optional(r.object("transferredFrom"), (origin) =>
           compact({
             applicationId: origin.id("applicationId"),
@@ -393,11 +393,11 @@ function answer(base: Omit<EventBase, "type">, r: Reader): Omit<AnswerBase, "typ
   });
 }
 
-function parseConfidence(r: Reader): NlpConfidence {
+function parseConfidence(r: Reader): NLPConfidence {
   return compact({ intent: r.string("intent"), entities: r.string("entities"), answer: r.string("answer") });
 }
 
-function parseOutcome(r: Reader): LlmOutcome {
+function parseOutcome(r: Reader): LLMOutcome {
   const code = r.string("code");
   const values: Record<string, string> = {};
   for (const pair of r.objects("kvPs")) {
@@ -411,9 +411,9 @@ function parseOutcome(r: Reader): LlmOutcome {
   return compact({
     code,
     text: r.string("data"),
-    json: r.string("json"),
+    JSON: r.string("json"),
     values,
-    isFailure: code === WellKnown.llmFailureCode,
+    isFailure: code === WellKnown.LLMFailureCode,
   });
 }
 
@@ -424,7 +424,7 @@ function parseConnection(r: Reader): Connection {
 function parseChannels(r: Reader): Channels {
   return compact({
     phone: optional(r.object("phone"), parsePhone),
-    sms: optional(r.object("sms"), parseSms),
+    SMS: optional(r.object("sms"), parseSMS),
     chat: optional(r.object("chat"), parseChat),
   });
 }
@@ -440,7 +440,7 @@ function parsePhone(r: Reader): PhoneChannel {
   });
 }
 
-function parseSms(r: Reader): SmsChannel {
+function parseSMS(r: Reader): SMSChannel {
   return compact({
     userNumber: r.string("userNumber"),
     botNumber: r.string("botNumber"),

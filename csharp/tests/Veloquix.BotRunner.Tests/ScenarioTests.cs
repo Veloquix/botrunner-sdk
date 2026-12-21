@@ -26,7 +26,7 @@ public class ScenarioTests
         Assert.Equal("+15559870000", conversation.BotNumber);
         Assert.Equal("en-US", conversation.Language);
         Assert.True(conversation.SaveCustomerHistory);
-        Assert.Equal("spring", ((CallReceived)conversation.Event).SipHeaders["X-Campaign"]);
+        Assert.Equal("spring", ((CallReceived)conversation.Event).SIPHeaders["X-Campaign"]);
 
         conversation.Variables["greeted"] = "yes";
         conversation.Tags.Add("inbound");
@@ -88,8 +88,8 @@ public class ScenarioTests
             .ShowChoices(new Choice("order", "Mi pedido"), new Choice("other", "Otra cosa"))
             .AcceptNaturalLanguage(
                 instructions: "Summarize what the customer wants in one sentence.",
-                intents: [new NlpIntent("order", "Asking about an order"), new NlpIntent("other", "Anything else")],
-                entities: [new NlpEntity("orderId", "The order number", "integer", required: true)])
+                intents: [new NLPIntent("order", "Asking about an order"), new NLPIntent("other", "Anything else")],
+                entities: [new NLPEntity("orderId", "The order number", "integer", required: true)])
             .WithChatTimeouts(silence: TimeSpan.Zero);
 
         Fixtures.AssertMatches("responses/chat-answer.json", conversation.ToResponseJson());
@@ -106,15 +106,15 @@ public class ScenarioTests
 
         byte[] audio = [0, 1, 2, 3, 250, 251, 252, 253];
 
-        conversation.Say("say", "Hello.", channel: ChannelType.Sms, language: "fr-FR", voice: "voice-1", usesSsml: true, connectionId: Secondary);
+        conversation.Say("say", "Hello.", channel: ChannelType.SMS, language: "fr-FR", voice: "voice-1", usesSSML: true, connectionId: Secondary);
         conversation.PlayAudio("play", audio, repeatCount: 2);
-        conversation.SendDtmf("keys", "1#");
-        conversation.SendSms("text", "Your code is 1234.", toNumber: "+15550001111");
+        conversation.SendDTMF("keys", "1#");
+        conversation.SendSMS("text", "Your code is 1234.", toNumber: "+15550001111");
         conversation.Analyze("analyze", "I want to cancel", instructions: "Why are they calling?",
-            intents: [new NlpIntent("cancel", "Wants to cancel")],
-            entities: [new NlpEntity("reason") { AllowedValues = ["price", "moving"] }],
+            intents: [new NLPIntent("cancel", "Wants to cancel")],
+            entities: [new NLPEntity("reason") { AllowedValues = ["price", "moving"] }],
             sensitive: true);
-        conversation.Add(new LlmChat
+        conversation.Add(new LLMChat
         {
             Name = "chat",
             ChatName = "booking",
@@ -150,13 +150,13 @@ public class ScenarioTests
                 [
                     ExpectedOutcome.Values("BOOKED", "Booked", "An appointment was booked.", new Field("day", "The day"), new Field("time", "The time")),
                     ExpectedOutcome.Text("MESSAGE", "Message", "The caller left a message.", "The message, word for word."),
-                    ExpectedOutcome.Json("TICKET", "Ticket", "A ticket is needed.", new TypedField("priority", "low or high")),
-                    ExpectedOutcome.Json("RAW", "Raw", "Raw JSON.", "{\"type\":\"object\"}")
+                    ExpectedOutcome.JSON("TICKET", "Ticket", "A ticket is needed.", new TypedField("priority", "low or high")),
+                    ExpectedOutcome.JSON("RAW", "Raw", "Raw JSON.", "{\"type\":\"object\"}")
                 ],
                 Properties = [new Field("callerName", "Dana")]
             }
         });
-        conversation.Add(new LlmOnePass
+        conversation.Add(new LLMOnePass
         {
             Name = "one-pass",
             Input = "Tuesday at 3",
@@ -174,7 +174,7 @@ public class ScenarioTests
         conversation.Connect("connect", CloseStrategy.KeepAliveForUser);
         conversation.ConnectWithTranslation("connect-translated", "es-MX");
         conversation.Add(new CloseConnection { Name = "close-agent", ConnectionId = Secondary });
-        conversation.Add(new CloseChannel { Name = "close-sms", Channel = ChannelType.Sms });
+        conversation.Add(new CloseChannel { Name = "close-sms", Channel = ChannelType.SMS });
         conversation.Add(new ClearAudio { Name = "clear" });
         conversation.Add(new EnterQueue
         {
@@ -200,7 +200,7 @@ public class ScenarioTests
             .ShowEmailField()
             .ShowPhoneNumberField()
             .ShowCallIn("+15559870000", "Keep this chat open.")
-            .WithSmsTimeouts(silence: TimeSpan.FromSeconds(120), pause: TimeSpan.FromSeconds(5));
+            .WithSMSTimeouts(silence: TimeSpan.FromSeconds(120), pause: TimeSpan.FromSeconds(5));
         conversation.End("goodbye");
 
         Fixtures.AssertMatches("responses/ready.json", conversation.ToResponseJson());

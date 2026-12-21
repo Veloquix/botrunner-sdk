@@ -9,12 +9,12 @@ import java.util.List;
 
 /**
  * Hands a stretch of the conversation to a language model. The model talks with the person, may call
- * the tools in the prompt (LlmToolCalls events, answered with {@link LlmToolResults}), and finishes
- * with an LlmComplete event carrying one of the expected outcomes. Include a {@link RequestInput} tool
+ * the tools in the prompt (LLMToolCalls events, answered with {@link LLMToolResults}), and finishes
+ * with an LLMComplete event carrying one of the expected outcomes. Include a {@link RequestInput} tool
  * so the model can converse.
  */
 @JsonTypeName("LLMHandling")
-public final class LlmChat extends ConnectionAction<LlmChat> {
+public final class LLMChat extends ConnectionAction<LLMChat> {
     @JsonProperty("chatName")
     private String chatName = "";
 
@@ -45,8 +45,8 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     @JsonProperty("voice")
     private String voice = "";
 
-    /** Creates the llm chat from its name and prompt. */
-    public LlmChat(String name, Prompt prompt) {
+    /** Creates the LLM chat from its name and prompt. */
+    public LLMChat(String name, Prompt prompt) {
         super(name);
         this.prompt = prompt;
     }
@@ -57,7 +57,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets the name that identifies the chat in later events; defaults to the action name. */
-    public LlmChat chatName(String value) {
+    public LLMChat chatName(String value) {
         this.chatName = value;
         return this;
     }
@@ -68,7 +68,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets the channel to use; defaults to the channel the conversation is happening on. */
-    public LlmChat channel(ChannelType value) {
+    public LLMChat channel(ChannelType value) {
         this.channel = value;
         return this;
     }
@@ -84,7 +84,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets the person's words that start the chat, typically the answer that led you here. */
-    public LlmChat initialMessage(String value) {
+    public LLMChat initialMessage(String value) {
         this.initialMessage = value;
         return this;
     }
@@ -95,7 +95,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets the most turns the model may take before the chat is failed. */
-    public LlmChat maxRounds(int value) {
+    public LLMChat maxRounds(int value) {
         this.maxRounds = value;
         return this;
     }
@@ -106,7 +106,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets whether the chat may involve sensitive information. */
-    public LlmChat sensitive(boolean value) {
+    public LLMChat sensitive(boolean value) {
         this.sensitive = value;
         return this;
     }
@@ -117,7 +117,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets whether the person may answer the model on a different channel. */
-    public LlmChat allowOmnichannel(boolean value) {
+    public LLMChat allowOmnichannel(boolean value) {
         this.allowOmnichannel = value;
         return this;
     }
@@ -128,7 +128,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets the substitutions applied to everything the model says. */
-    public LlmChat replacements(Replacement... values) {
+    public LLMChat replacements(Replacement... values) {
         this.replacements = new ArrayList<>(Arrays.asList(values));
         return this;
     }
@@ -142,7 +142,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets the substitutions applied to speech only, never to chat text or the transcript. */
-    public LlmChat spokenReplacements(Replacement... values) {
+    public LLMChat spokenReplacements(Replacement... values) {
         this.spokenReplacements = new ArrayList<>(Arrays.asList(values));
         return this;
     }
@@ -153,7 +153,7 @@ public final class LlmChat extends ConnectionAction<LlmChat> {
     }
 
     /** Sets a specific speech voice; empty for the default. */
-    public LlmChat voice(String value) {
+    public LLMChat voice(String value) {
         this.voice = value;
         return this;
     }

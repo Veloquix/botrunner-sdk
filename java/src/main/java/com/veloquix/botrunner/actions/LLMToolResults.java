@@ -6,17 +6,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** Your answer to an LlmToolCalls event: one result per call. The chat then continues. */
+/** Your answer to an LLMToolCalls event: one result per call. The chat then continues. */
 @JsonTypeName("LLMToolResults")
-public final class LlmToolResults extends ConnectionAction<LlmToolResults> {
+public final class LLMToolResults extends ConnectionAction<LLMToolResults> {
     @JsonProperty("chatName")
     private final String chatName;
 
     @JsonProperty("results")
     private List<ToolResult> results;
 
-    /** Creates the llm tool results from its name, chat name and results. */
-    public LlmToolResults(String name, String chatName, ToolResult... results) {
+    /** Creates the LLM tool results from its name, chat name and results. */
+    public LLMToolResults(String name, String chatName, ToolResult... results) {
         super(name);
         this.chatName = chatName;
         this.results = new ArrayList<>(Arrays.asList(results));

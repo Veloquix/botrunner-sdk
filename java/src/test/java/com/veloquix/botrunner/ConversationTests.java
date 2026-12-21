@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.veloquix.botrunner.actions.AskQuestion;
-import com.veloquix.botrunner.actions.LlmChat;
+import com.veloquix.botrunner.actions.LLMChat;
 import com.veloquix.botrunner.events.ConversationEnded;
 import org.junit.jupiter.api.Test;
 
@@ -51,11 +51,11 @@ class ConversationTests {
         assertTrue(variables.getBoolean("customer.tier").isEmpty());
         assertTrue(variables.contains("pin"));
         assertTrue(variables.names().contains("order"));
-        assertEquals(Tier.GOLD, variables.getJson("customer.tier", Tier.class).orElseThrow());
-        assertEquals(2, variables.getJson("FailureCount", Integer.class).orElseThrow());
-        assertTrue(variables.getJson("customer.tier", Order.class).isEmpty());
+        assertEquals(Tier.GOLD, variables.getJSON("customer.tier", Tier.class).orElseThrow());
+        assertEquals(2, variables.getJSON("FailureCount", Integer.class).orElseThrow());
+        assertTrue(variables.getJSON("customer.tier", Order.class).isEmpty());
 
-        Order order = variables.getJson("order", Order.class).orElseThrow();
+        Order order = variables.getJSON("order", Order.class).orElseThrow();
         assertEquals(42, order.id());
         assertArrayEquals(new String[] {"tea", "cups"}, order.items());
     }
@@ -72,7 +72,7 @@ class ConversationTests {
         variables.set("pin", "9999");
         variables.set("customer.tier", null);
 
-        assertEquals(7, variables.getJson("order", Order.class).orElseThrow().id());
+        assertEquals(7, variables.getJSON("order", Order.class).orElseThrow().id());
         assertEquals("{\"id\":7,\"items\":[\"mug\"]}", variables.get("order"));
         assertEquals("1.5", variables.get("ratio"));
         assertEquals("3", variables.get("whole"));
@@ -165,7 +165,7 @@ class ConversationTests {
     @Test
     void incompleteActionsAreRejected() {
         Conversation conversation = call();
-        conversation.add(new LlmChat("chat", null));
+        conversation.add(new LLMChat("chat", null));
 
         BotRunnerException error = assertThrows(BotRunnerException.class, conversation::toResponseJson);
         assertTrue(error.getMessage().contains("chat"));
@@ -189,7 +189,7 @@ class ConversationTests {
     }
 
     @Test
-    void malformedJsonIsReported() {
+    void malformedJSONIsReported() {
         assertThrows(BotRunnerException.class, () -> Conversation.fromJson("{ nope"));
         assertThrows(BotRunnerException.class, () -> Conversation.fromJson("null"));
     }

@@ -6,10 +6,10 @@ using Veloquix.BotRunner.Internal;
 namespace Veloquix.BotRunner.Events;
 
 /// <summary>An LLM chat or one-pass run finished; see <see cref="Outcome"/>.</summary>
-public sealed class LlmComplete : BotEvent
+public sealed class LLMComplete : BotEvent
 {
     public string ChatName { get; set; }
-    public LlmOutcome Outcome { get; set; }
+    public LLMOutcome Outcome { get; set; }
     public List<TranscriptLine> Transcript { get; set; } = [];
 }
 
@@ -17,7 +17,7 @@ public sealed class LlmComplete : BotEvent
 /// How an LLM chat finished: one of the outcome codes you declared, with whatever data that outcome
 /// carries, or a failure.
 /// </summary>
-public sealed class LlmOutcome
+public sealed class LLMOutcome
 {
     public string Code { get; set; }
 
@@ -26,7 +26,7 @@ public sealed class LlmOutcome
     public string Text { get; set; }
 
     /// <summary>The JSON document of a JSON outcome.</summary>
-    public string Json { get; set; }
+    public string JSON { get; set; }
 
     [JsonInclude]
     [JsonPropertyName("kvPs")]
@@ -39,7 +39,7 @@ public sealed class LlmOutcome
 
     /// <summary>True when the model gave up or the chat could not be completed.</summary>
     [JsonIgnore]
-    public bool IsFailure => Code == WellKnown.LlmFailureCode;
+    public bool IsFailure => Code == WellKnown.LLMFailureCode;
 
     internal sealed class KeyValue
     {
@@ -49,10 +49,10 @@ public sealed class LlmOutcome
 }
 
 /// <summary>
-/// The model wants your functions run before it continues. Run them and answer with an LlmToolResults
+/// The model wants your functions run before it continues. Run them and answer with an LLMToolResults
 /// action naming the same chat; the chat is paused until you do.
 /// </summary>
-public sealed class LlmToolCalls : BotEvent
+public sealed class LLMToolCalls : BotEvent
 {
     public string ChatName { get; set; }
     public List<ToolCall> Calls { get; set; } = [];
@@ -66,8 +66,8 @@ public sealed class ToolCall
     public Dictionary<string, string> Parameters { get; set; } = [];
 }
 
-/// <summary>The result of an NlpAnalysis action. Members you did not ask for are null.</summary>
-public sealed class NlpAnalysisComplete : BotEvent
+/// <summary>The result of an NLPAnalysis action. Members you did not ask for are null.</summary>
+public sealed class NLPAnalysisComplete : BotEvent
 {
     /// <summary>The name of the analysis this answers.</summary>
     public string Name { get; set; }
@@ -79,7 +79,7 @@ public sealed class NlpAnalysisComplete : BotEvent
     public string Intent { get; set; }
     /// <summary>Extracted values by entity name; nested values are JSON text.</summary>
     public Dictionary<string, string> Entities { get; set; } = [];
-    public NlpConfidence Confidence { get; set; }
+    public NLPConfidence Confidence { get; set; }
     /// <summary>Set when the analysis could not run.</summary>
     public string Error { get; set; }
 }

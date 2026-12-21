@@ -1,5 +1,6 @@
 package com.veloquix.botrunner.events;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.veloquix.botrunner.ChannelType;
 import com.veloquix.botrunner.internal.Defaults;
 import java.util.Map;
@@ -15,10 +16,10 @@ public record CallReceived(
         UUID connectionId,
         ChannelType channel,
         boolean mayBeJunk,
-        Map<String, String> sipHeaders,
+        @JsonProperty("sipHeaders") Map<String, String> SIPHeaders,
         BotTransferOrigin transferredFrom) implements BotEvent {
     /** Replaces members BotRunner left out with their empty values. */
     public CallReceived {
-        sipHeaders = Defaults.map(sipHeaders);
+        SIPHeaders = Defaults.map(SIPHeaders);
     }
 }

@@ -2,8 +2,8 @@ import type {
   AllowedInput,
   Choice,
   MenuOption,
-  NlpEntity,
-  NlpIntent,
+  NLPEntity,
+  NLPIntent,
   OtherInputs,
   QuestionAction,
   TextTimeouts,
@@ -46,9 +46,9 @@ export interface AcceptNaturalLanguageOptions {
   /** What you want to learn from the answer, in plain language. */
   instructions?: string | undefined;
   /** The intents to choose between. */
-  intents?: NlpIntent[] | undefined;
+  intents?: NLPIntent[] | undefined;
   /** The values to extract. */
-  entities?: NlpEntity[] | undefined;
+  entities?: NLPEntity[] | undefined;
 }
 
 /**
@@ -82,7 +82,7 @@ export class Question {
 
   /** Accepts one option from a menu; each option is a phone key plus the words that also select it. */
   acceptMenu(...options: MenuOption[]): this {
-    return this.with({ type: "DtmfInput", options });
+    return this.with({ type: "DTMFInput", options });
   }
 
   /**
@@ -90,7 +90,7 @@ export class Question {
    * entities to extract, or any mix. Arrives as an NLPAnswerReceived event.
    */
   acceptNaturalLanguage(options: AcceptNaturalLanguageOptions = {}): this {
-    return this.with({ type: "NlpInput", ...options });
+    return this.with({ type: "NLPInput", ...options });
   }
 
   /** Lets the person ask for help; arrives as a UserWantsHelp event. */
@@ -183,8 +183,8 @@ export class Question {
   }
 
   /** Text messages: the same as {@link Question.withChatTimeouts}. */
-  withSmsTimeouts(timeouts: TextTimeouts): this {
-    this.action.smsTimeouts = { ...timeouts };
+  withSMSTimeouts(timeouts: TextTimeouts): this {
+    this.action.SMSTimeouts = { ...timeouts };
     return this;
   }
 

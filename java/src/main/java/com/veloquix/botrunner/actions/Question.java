@@ -26,7 +26,7 @@ public abstract sealed class Question<T extends Question<T>> extends ConnectionA
     private VoiceTimeouts voiceTimeouts;
 
     @JsonProperty("smsChannelOverrides")
-    private TextTimeouts smsTimeouts;
+    private TextTimeouts SMSTimeouts;
 
     @JsonProperty("chatChannelOverrides")
     private TextTimeouts chatTimeouts;
@@ -174,15 +174,15 @@ public abstract sealed class Question<T extends Question<T>> extends ConnectionA
 
     /** Accepts one option from a menu; each option is a phone key plus the words that also select it. */
     public final T acceptMenu(MenuOption... options) {
-        return with(new DtmfInput(options));
+        return with(new DTMFInput(options));
     }
 
     /**
      * Has the answer interpreted for you: set instructions to follow, intents to choose between, entities
-     * to extract, or any mix on the input. Arrives as an NlpAnswerReceived event.
+     * to extract, or any mix on the input. Arrives as an NLPAnswerReceived event.
      */
-    public final T acceptNaturalLanguage(Consumer<NlpInput> settings) {
-        NlpInput input = new NlpInput();
+    public final T acceptNaturalLanguage(Consumer<NLPInput> settings) {
+        NLPInput input = new NLPInput();
         settings.accept(input);
         return with(input);
     }
@@ -312,8 +312,8 @@ public abstract sealed class Question<T extends Question<T>> extends ConnectionA
     }
 
     /** Text messages: the same as {@link #chatTimeouts}. */
-    public final T smsTimeouts(Duration silence, Duration pause) {
-        smsTimeouts = TextTimeouts.of(silence, pause);
+    public final T SMSTimeouts(Duration silence, Duration pause) {
+        SMSTimeouts = TextTimeouts.of(silence, pause);
         return self();
     }
 

@@ -64,7 +64,7 @@ test("answers carry their values", () => {
 test("conversation events carry their details", () => {
   const call = single("CallReceived");
   expect(call.mayBeJunk).toBe(true);
-  expect(call.sipHeaders["X-A"]).toBe("1");
+  expect(call.SIPHeaders["X-A"]).toBe("1");
   expect(call.transferredFrom?.reason).toBe("billing question");
 
   expect(single("OutboundCallStarted").answerer).toBe("Human");
@@ -108,7 +108,7 @@ test("LLM outcomes are flattened", () => {
   expect(outcomes[1]?.isFailure).toBe(true);
   expect(outcomes[1]?.text).toBe("timed out");
 
-  expect(outcomes[2]?.json).toBe('{"priority":"high"}');
+  expect(outcomes[2]?.JSON).toBe('{"priority":"high"}');
   expect(outcomes[3]?.code).toBe("DONE");
   expect(outcomes[3]?.values).toEqual({});
 

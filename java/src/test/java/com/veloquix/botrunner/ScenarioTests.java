@@ -17,11 +17,11 @@ import com.veloquix.botrunner.actions.ExpectedOutcome;
 import com.veloquix.botrunner.actions.Field;
 import com.veloquix.botrunner.actions.FunctionCall;
 import com.veloquix.botrunner.actions.KeyTrigger;
-import com.veloquix.botrunner.actions.LlmChat;
-import com.veloquix.botrunner.actions.LlmOnePass;
+import com.veloquix.botrunner.actions.LLMChat;
+import com.veloquix.botrunner.actions.LLMOnePass;
 import com.veloquix.botrunner.actions.MenuOption;
-import com.veloquix.botrunner.actions.NlpEntity;
-import com.veloquix.botrunner.actions.NlpIntent;
+import com.veloquix.botrunner.actions.NLPEntity;
+import com.veloquix.botrunner.actions.NLPIntent;
 import com.veloquix.botrunner.actions.OutboundDial;
 import com.veloquix.botrunner.actions.Prompt;
 import com.veloquix.botrunner.actions.PromptFile;
@@ -58,7 +58,7 @@ class ScenarioTests {
         assertEquals("+15559870000", conversation.botNumber());
         assertEquals("en-US", conversation.language());
         assertTrue(conversation.saveCustomerHistory());
-        assertEquals("spring", call.sipHeaders().get("X-Campaign"));
+        assertEquals("spring", call.SIPHeaders().get("X-Campaign"));
 
         conversation.variables().set("greeted", "yes");
         conversation.tags().add("inbound");
@@ -119,8 +119,8 @@ class ScenarioTests {
                 .showChoices(new Choice("order", "Mi pedido"), new Choice("other", "Otra cosa"))
                 .acceptNaturalLanguage(nlp -> nlp
                         .instructions("Summarize what the customer wants in one sentence.")
-                        .intents(new NlpIntent("order", "Asking about an order"), new NlpIntent("other", "Anything else"))
-                        .entities(new NlpEntity("orderId").description("The order number").dataType("integer").required(true)))
+                        .intents(new NLPIntent("order", "Asking about an order"), new NLPIntent("other", "Anything else"))
+                        .entities(new NLPEntity("orderId").description("The order number").dataType("integer").required(true)))
                 .chatTimeouts(Duration.ZERO, null);
 
         Fixtures.assertMatches("responses/chat-answer.json", conversation.toResponseJson());
@@ -136,17 +136,17 @@ class ScenarioTests {
 
         byte[] audio = {0, 1, 2, 3, (byte) 250, (byte) 251, (byte) 252, (byte) 253};
 
-        conversation.say("say", "Hello.").channel(ChannelType.SMS).language("fr-FR").voice("voice-1").usesSsml(true)
+        conversation.say("say", "Hello.").channel(ChannelType.SMS).language("fr-FR").voice("voice-1").usesSSML(true)
                 .connectionId(SECONDARY);
         conversation.playAudio("play", audio).repeatCount(2);
-        conversation.sendDtmf("keys", "1#");
-        conversation.sendSms("text", "Your code is 1234.").toNumber("+15550001111");
+        conversation.sendDTMF("keys", "1#");
+        conversation.sendSMS("text", "Your code is 1234.").toNumber("+15550001111");
         conversation.analyze("analyze", "I want to cancel")
                 .instructions("Why are they calling?")
-                .intents(new NlpIntent("cancel", "Wants to cancel"))
-                .entities(new NlpEntity("reason").allowedValues("price", "moving"))
+                .intents(new NLPIntent("cancel", "Wants to cancel"))
+                .entities(new NLPEntity("reason").allowedValues("price", "moving"))
                 .sensitive(true);
-        conversation.add(new LlmChat("chat", new Prompt()
+        conversation.add(new LLMChat("chat", new Prompt()
                 .topic("Book an appointment for the caller.")
                 .role("A friendly scheduler.")
                 .documentation("We are open 9 to 5 on weekdays.")
@@ -164,8 +164,8 @@ class ScenarioTests {
                         ExpectedOutcome.values("BOOKED", "Booked", "An appointment was booked.",
                                 new Field("day", "The day"), new Field("time", "The time")),
                         ExpectedOutcome.text("MESSAGE", "Message", "The caller left a message.", "The message, word for word."),
-                        ExpectedOutcome.json("TICKET", "Ticket", "A ticket is needed.", new TypedField("priority", "low or high")),
-                        ExpectedOutcome.json("RAW", "Raw", "Raw JSON.", "{\"type\":\"object\"}"))
+                        ExpectedOutcome.JSON("TICKET", "Ticket", "A ticket is needed.", new TypedField("priority", "low or high")),
+                        ExpectedOutcome.JSON("RAW", "Raw", "Raw JSON.", "{\"type\":\"object\"}"))
                 .properties(new Field("callerName", "Dana")))
                 .chatName("booking")
                 .initialMessage("I need an appointment")
@@ -175,7 +175,7 @@ class ScenarioTests {
                 .voice("voice-2")
                 .replacements(new Replacement("Dr\\. Seda", "Dr. Seda"))
                 .spokenReplacements(new Replacement("Seda", "say-duh")));
-        conversation.add(new LlmOnePass("one-pass",
+        conversation.add(new LLMOnePass("one-pass",
                 new PromptFile("prompts/support.json").documentation(new DocumentationFile("docs/returns.md")),
                 "Tuesday at 3"));
         conversation.answerToolCalls("tool-results", "booking",
@@ -219,7 +219,7 @@ class ScenarioTests {
                 .showEmailField()
                 .showPhoneNumberField()
                 .showCallIn("+15559870000", "Keep this chat open.")
-                .smsTimeouts(Duration.ofSeconds(120), Duration.ofSeconds(5));
+                .SMSTimeouts(Duration.ofSeconds(120), Duration.ofSeconds(5));
         conversation.end("goodbye");
 
         Fixtures.assertMatches("responses/ready.json", conversation.toResponseJson());

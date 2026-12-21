@@ -3,7 +3,7 @@ package com.veloquix.botrunner.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * One way an LLM chat can finish. The code comes back on the LlmComplete event so you can branch on it.
+ * One way an LLM chat can finish. The code comes back on the LLMComplete event so you can branch on it.
  */
 public final class ExpectedOutcome {
     @JsonProperty("code")
@@ -42,13 +42,13 @@ public final class ExpectedOutcome {
     }
 
     /** Creates an outcome that returns a JSON document matching the JSON schema you give. */
-    public static ExpectedOutcome json(String code, String name, String description, String schema) {
-        return new ExpectedOutcome(code, name, description, new JsonOutcomeData().schema(schema));
+    public static ExpectedOutcome JSON(String code, String name, String description, String schema) {
+        return new ExpectedOutcome(code, name, description, new JSONOutcomeData().schema(schema));
     }
 
     /** Creates an outcome that returns a JSON object with the listed properties. */
-    public static ExpectedOutcome json(String code, String name, String description, TypedField... properties) {
-        return new ExpectedOutcome(code, name, description, new JsonOutcomeData().properties(properties));
+    public static ExpectedOutcome JSON(String code, String name, String description, TypedField... properties) {
+        return new ExpectedOutcome(code, name, description, new JSONOutcomeData().properties(properties));
     }
 
     /** Returns the code that comes back when the chat finishes this way. */

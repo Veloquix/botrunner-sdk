@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /** A value to pull out of the text. */
-public final class NlpEntity {
+public final class NLPEntity {
     @JsonProperty("name")
     private final String name;
 
@@ -20,13 +20,13 @@ public final class NlpEntity {
     private List<String> allowedValues;
 
     @JsonProperty("properties")
-    private List<NlpEntity> properties;
+    private List<NLPEntity> properties;
 
     @JsonProperty("required")
     private boolean required;
 
-    /** Creates the nlp entity from its name. */
-    public NlpEntity(String name) {
+    /** Creates the NLP entity from its name. */
+    public NLPEntity(String name) {
         this.name = name;
     }
 
@@ -41,7 +41,7 @@ public final class NlpEntity {
     }
 
     /** Sets what the value is. */
-    public NlpEntity description(String value) {
+    public NLPEntity description(String value) {
         this.description = value;
         return this;
     }
@@ -52,7 +52,7 @@ public final class NlpEntity {
     }
 
     /** Sets the data type: string, integer, number, boolean, or object. */
-    public NlpEntity dataType(String value) {
+    public NLPEntity dataType(String value) {
         this.dataType = value;
         return this;
     }
@@ -63,18 +63,18 @@ public final class NlpEntity {
     }
 
     /** Sets the values the entity is restricted to. */
-    public NlpEntity allowedValues(String... values) {
+    public NLPEntity allowedValues(String... values) {
         this.allowedValues = new ArrayList<>(Arrays.asList(values));
         return this;
     }
 
     /** Returns the nested members when the data type is object; null when not set. */
-    public List<NlpEntity> properties() {
+    public List<NLPEntity> properties() {
         return properties;
     }
 
     /** Sets the nested members when the data type is object. */
-    public NlpEntity properties(NlpEntity... values) {
+    public NLPEntity properties(NLPEntity... values) {
         this.properties = new ArrayList<>(Arrays.asList(values));
         return this;
     }
@@ -85,7 +85,7 @@ public final class NlpEntity {
     }
 
     /** Sets whether the value must be found. */
-    public NlpEntity required(boolean value) {
+    public NLPEntity required(boolean value) {
         this.required = value;
         return this;
     }

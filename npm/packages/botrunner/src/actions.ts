@@ -23,7 +23,7 @@ export interface Talk extends ConnectionActionBase {
   /** Optional phone-only wording, for pronunciation hints or SSML. */
   spokenMessage?: string | undefined;
   /** Whether the wording is SSML. */
-  usesSsml?: boolean | undefined;
+  usesSSML?: boolean | undefined;
   /** Defaults to the conversation's language. */
   languageCode?: string | undefined;
   /** Defaults to the channel the conversation is happening on. */
@@ -46,15 +46,15 @@ export interface PlayAudio extends ConnectionActionBase {
 }
 
 /** Presses phone keys on the call, in order: 0-9, *, #, A-D. */
-export interface SendDtmf extends ConnectionActionBase {
-  type: "SendDtmf";
+export interface SendDTMF extends ConnectionActionBase {
+  type: "SendDTMF";
   /** The keys to press. */
   keys: string;
 }
 
 /** Sends a one-off text message that expects no reply. */
-export interface SendSms extends ActionBase {
-  type: "SendSms";
+export interface SendSMS extends ActionBase {
+  type: "SendSMS";
   /** Leave out to text the person the bot is talking to. */
   toNumber?: string | undefined;
   /** The message to send. */
@@ -93,7 +93,7 @@ export interface RecordMessage extends ConnectionActionBase {
 }
 
 /** An intent the text can be classified into. */
-export interface NlpIntent {
+export interface NLPIntent {
   /** The intent's name; it comes back as the chosen intent. */
   name: string;
   /** What the intent means. */
@@ -101,7 +101,7 @@ export interface NlpIntent {
 }
 
 /** A value to pull out of the text. */
-export interface NlpEntity {
+export interface NLPEntity {
   /** The entity's name; the extracted value comes back under it. */
   name: string;
   /** What to look for. */
@@ -111,7 +111,7 @@ export interface NlpEntity {
   /** Restricts the value to one of these. */
   allowedValues?: string[] | undefined;
   /** Nested members when the data type is object. */
-  properties?: NlpEntity[] | undefined;
+  properties?: NLPEntity[] | undefined;
   /** Whether the value must be found. */
   required?: boolean | undefined;
 }
@@ -120,28 +120,28 @@ export interface NlpEntity {
  * Interprets text you already have, without saying anything: follow instructions, pick an intent,
  * extract entities, or any mix. The result arrives as an NLPAnalysisComplete event.
  */
-export interface NlpAnalysis extends ConnectionActionBase {
-  type: "NlpAnalysis";
+export interface NLPAnalysis extends ConnectionActionBase {
+  type: "NLPAnalysis";
   /** The text to interpret. */
   text: string;
   /** What you want to learn about the text, in plain language. */
   instructions?: string | undefined;
   /** The intents to choose between. */
-  intents?: NlpIntent[] | undefined;
+  intents?: NLPIntent[] | undefined;
   /** The values to extract. */
-  entities?: NlpEntity[] | undefined;
+  entities?: NLPEntity[] | undefined;
   /** Set when the text may contain sensitive information. */
   sensitive?: boolean | undefined;
 }
 
 /**
  * Hands a stretch of the conversation to a language model. The model talks with the person, may call
- * the tools in the prompt (LLMToolCalls events, answered with an {@link LlmToolResults} action), and
+ * the tools in the prompt (LLMToolCalls events, answered with an {@link LLMToolResults} action), and
  * finishes with an LLMComplete event carrying one of the expected outcomes. Include a
  * {@link RequestInput} tool so the model can converse.
  */
-export interface LlmChat extends ConnectionActionBase {
-  type: "LlmChat";
+export interface LLMChat extends ConnectionActionBase {
+  type: "LLMChat";
   /** Identifies the chat in later events; defaults to the action name. */
   chatName?: string | undefined;
   /** Defaults to the channel the conversation is happening on. */
@@ -169,8 +169,8 @@ export interface LlmChat extends ConnectionActionBase {
  * then returns one of the expected outcomes as an LLMComplete event. Good for a judgement call inside
  * a scripted bot.
  */
-export interface LlmOnePass extends ConnectionActionBase {
-  type: "LlmOnePass";
+export interface LLMOnePass extends ConnectionActionBase {
+  type: "LLMOnePass";
   /** Identifies the run in later events; defaults to the action name. */
   chatName?: string | undefined;
   /** What the run is for. */
@@ -184,8 +184,8 @@ export interface LlmOnePass extends ConnectionActionBase {
 }
 
 /** Your answer to an LLMToolCalls event: one result per call. The chat then continues. */
-export interface LlmToolResults extends ConnectionActionBase {
-  type: "LlmToolResults";
+export interface LLMToolResults extends ConnectionActionBase {
+  type: "LLMToolResults";
   /** The chat that asked, as named on the event. */
   chatName: string;
   /** One result per call. */
@@ -274,7 +274,7 @@ export interface DocumentSearch {
 
 /**
  * A function your bot implements. When the model calls it you receive an LLMToolCalls event with the
- * parameters it chose; answer with an {@link LlmToolResults} action.
+ * parameters it chose; answer with an {@link LLMToolResults} action.
  */
 export interface FunctionCall {
   type: "FunctionCall";
@@ -309,7 +309,7 @@ export interface TypedField extends Field {
 
 /**
  * One way an LLM chat can finish. The code comes back on the LLMComplete event so you can branch on
- * it. Build one with `ExpectedOutcome.text`, `ExpectedOutcome.values` or `ExpectedOutcome.json`.
+ * it. Build one with `ExpectedOutcome.text`, `ExpectedOutcome.values` or `ExpectedOutcome.JSON`.
  */
 export interface ExpectedOutcome {
   /** The code you branch on. */
@@ -337,8 +337,8 @@ export interface ValuesOutcomeData {
 }
 
 /** An outcome that returns a JSON document. */
-export interface JsonOutcomeData {
-  type: "JsonOutcomeData";
+export interface JSONOutcomeData {
+  type: "JSONOutcomeData";
   /** A full JSON schema for the response. Use this or `properties`, not both. */
   schema?: string | undefined;
   /** The properties of the JSON object to return. */
@@ -346,7 +346,7 @@ export interface JsonOutcomeData {
 }
 
 /** The shape of the data an outcome returns. */
-export type OutcomeData = TextOutcomeData | ValuesOutcomeData | JsonOutcomeData;
+export type OutcomeData = TextOutcomeData | ValuesOutcomeData | JSONOutcomeData;
 
 /** Builds the common kinds of {@link ExpectedOutcome}. */
 export const ExpectedOutcome = {
@@ -364,12 +364,12 @@ export const ExpectedOutcome = {
    * An outcome that returns JSON: pass a JSON schema as a string for a document matching it, or
    * fields for a JSON object with those properties.
    */
-  json(code: string, name: string, description: string, ...schemaOrProperties: [schema: string] | TypedField[]): ExpectedOutcome {
+  JSON(code: string, name: string, description: string, ...schemaOrProperties: [schema: string] | TypedField[]): ExpectedOutcome {
     const [first] = schemaOrProperties;
-    const data: JsonOutcomeData =
+    const data: JSONOutcomeData =
       typeof first === "string"
-        ? { type: "JsonOutcomeData", schema: first }
-        : { type: "JsonOutcomeData", properties: schemaOrProperties as TypedField[] };
+        ? { type: "JSONOutcomeData", schema: first }
+        : { type: "JSONOutcomeData", properties: schemaOrProperties as TypedField[] };
     return { code, name, description, data };
   },
 } as const;
@@ -399,7 +399,7 @@ export interface QuestionBase extends ConnectionActionBase {
   /** Phone timeouts. */
   voiceTimeouts?: VoiceTimeouts | undefined;
   /** Text message timeouts. */
-  smsTimeouts?: TextTimeouts | undefined;
+  SMSTimeouts?: TextTimeouts | undefined;
   /** Web chat timeouts. */
   chatTimeouts?: TextTimeouts | undefined;
   /** Whether the question is kept in the transcript. Defaults to true. */
@@ -424,7 +424,7 @@ export interface AskQuestion extends QuestionBase {
   /** Optional phone-only wording, for pronunciation hints or SSML. */
   spokenMessage?: string | undefined;
   /** Whether the wording is SSML. */
-  usesSsml?: boolean | undefined;
+  usesSSML?: boolean | undefined;
   /** A specific speech voice; leave out for the default. */
   voice?: string | undefined;
   /** Set when the answer is expected to contain sensitive information. */
@@ -489,8 +489,8 @@ export interface YesNoInput {
 }
 
 /** Accepts one option from a menu. */
-export interface DtmfInput {
-  type: "DtmfInput";
+export interface DTMFInput {
+  type: "DTMFInput";
   /** The menu's options. */
   options: MenuOption[];
   /** Whether speech, the keypad, or both are accepted. Defaults to both. */
@@ -526,14 +526,14 @@ export interface OtherInputs {
  * Has the answer interpreted for you: instructions to follow, intents to choose between, entities to
  * extract, or any mix. Arrives as an NLPAnswerReceived event.
  */
-export interface NlpInput {
-  type: "NlpInput";
+export interface NLPInput {
+  type: "NLPInput";
   /** What you want to learn from the answer, in plain language. */
   instructions?: string | undefined;
   /** The intents to choose between. */
-  intents?: NlpIntent[] | undefined;
+  intents?: NLPIntent[] | undefined;
   /** The values to extract. */
-  entities?: NlpEntity[] | undefined;
+  entities?: NLPEntity[] | undefined;
 }
 
 /** Web chat: yes and no buttons. */
@@ -607,9 +607,9 @@ export type AllowedInput =
   | NumericInput
   | StringInput
   | YesNoInput
-  | DtmfInput
+  | DTMFInput
   | OtherInputs
-  | NlpInput
+  | NLPInput
   | WebchatYesNoInput
   | WebchatSelectionInput
   | WebchatDateInput
@@ -844,16 +844,16 @@ export type BotAction =
   | AskQuestion
   | AskAudio
   | PlayAudio
-  | SendDtmf
-  | SendSms
+  | SendDTMF
+  | SendSMS
   | ClearAudio
   | CloseChannel
   | EndConversation
   | RecordMessage
-  | NlpAnalysis
-  | LlmChat
-  | LlmOnePass
-  | LlmToolResults
+  | NLPAnalysis
+  | LLMChat
+  | LLMOnePass
+  | LLMToolResults
   | BackgroundListener
   | StopListener
   | DialConnection

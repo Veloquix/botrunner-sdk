@@ -20,7 +20,7 @@ public abstract class Question : ConnectionAction
     [JsonPropertyName("voiceChannelOverrides")]
     public VoiceTimeouts VoiceTimeouts { get; set; }
     [JsonPropertyName("smsChannelOverrides")]
-    public TextTimeouts SmsTimeouts { get; set; }
+    public TextTimeouts SMSTimeouts { get; set; }
     [JsonPropertyName("chatChannelOverrides")]
     public TextTimeouts ChatTimeouts { get; set; }
     /// <summary>Whether the question is kept in the transcript.</summary>
@@ -60,15 +60,15 @@ public abstract class Question : ConnectionAction
 
     /// <summary>Accepts one option from a menu; each option is a phone key plus the words that also select it.</summary>
     public Question AcceptMenu(params MenuOption[] options)
-        => With(new DtmfInput { Options = options.ToList() });
+        => With(new DTMFInput { Options = options.ToList() });
 
     /// <summary>
     /// Has the answer interpreted for you: give instructions to follow, intents to choose between,
-    /// entities to extract, or any mix. Arrives as an NlpAnswerReceived event.
+    /// entities to extract, or any mix. Arrives as an NLPAnswerReceived event.
     /// </summary>
-    public Question AcceptNaturalLanguage(string instructions = null, IEnumerable<NlpIntent> intents = null,
-        IEnumerable<NlpEntity> entities = null)
-        => With(new NlpInput
+    public Question AcceptNaturalLanguage(string instructions = null, IEnumerable<NLPIntent> intents = null,
+        IEnumerable<NLPEntity> entities = null)
+        => With(new NLPInput
         {
             Instructions = instructions, Intents = intents?.ToList() ?? [], Entities = entities?.ToList() ?? []
         });
@@ -155,9 +155,9 @@ public abstract class Question : ConnectionAction
     }
 
     /// <summary>Text messages: the same as <see cref="WithChatTimeouts"/>.</summary>
-    public Question WithSmsTimeouts(TimeSpan? silence = null, TimeSpan? pause = null)
+    public Question WithSMSTimeouts(TimeSpan? silence = null, TimeSpan? pause = null)
     {
-        SmsTimeouts = new TextTimeouts
+        SMSTimeouts = new TextTimeouts
         {
             SilenceSeconds = (int?)silence?.TotalSeconds, PauseSeconds = (int?)pause?.TotalSeconds
         };
@@ -186,7 +186,7 @@ public sealed class AskQuestion : Question
     /// <summary>Optional phone-only wording, for pronunciation hints or SSML.</summary>
     public string SpokenMessage { get; set; }
     [JsonPropertyName("usesSSML")]
-    public bool UsesSsml { get; set; }
+    public bool UsesSSML { get; set; }
     /// <summary>A specific speech voice; leave null for the default.</summary>
     public string Voice { get; set; }
     /// <summary>Set when the answer is expected to contain sensitive information.</summary>
@@ -235,9 +235,9 @@ public sealed class TextTimeouts
 [JsonDerivedType(typeof(NumericInput), "NumericInput")]
 [JsonDerivedType(typeof(StringInput), "StringInput")]
 [JsonDerivedType(typeof(YesNoInput), "YesNoInput")]
-[JsonDerivedType(typeof(DtmfInput), "DTMFInput")]
+[JsonDerivedType(typeof(DTMFInput), "DTMFInput")]
 [JsonDerivedType(typeof(OtherInputs), "OtherInputs")]
-[JsonDerivedType(typeof(NlpInput), "NLPInput")]
+[JsonDerivedType(typeof(NLPInput), "NLPInput")]
 [JsonDerivedType(typeof(WebchatYesNoInput), "WebchatYesNoInput")]
 [JsonDerivedType(typeof(WebchatSelectionInput), "WebchatSelectionInput")]
 [JsonDerivedType(typeof(WebchatDateInput), "WebchatDateInput")]
@@ -286,7 +286,7 @@ public sealed class YesNoInput : AllowedInput
 }
 
 /// <summary>Accepts one option from a menu, chosen by phone key or by saying one of its keywords.</summary>
-public sealed class DtmfInput : AllowedInput
+public sealed class DTMFInput : AllowedInput
 {
     [JsonPropertyName("allowedEntries")]
     public List<MenuOption> Options { get; set; } = [];
@@ -322,11 +322,11 @@ public sealed class OtherInputs : AllowedInput
 }
 
 /// <summary>Has the answer interpreted with natural-language understanding.</summary>
-public sealed class NlpInput : AllowedInput
+public sealed class NLPInput : AllowedInput
 {
     public string Instructions { get; set; }
-    public List<NlpIntent> Intents { get; set; } = [];
-    public List<NlpEntity> Entities { get; set; } = [];
+    public List<NLPIntent> Intents { get; set; } = [];
+    public List<NLPEntity> Entities { get; set; } = [];
 }
 
 /// <summary>Web chat: yes and no buttons.</summary>

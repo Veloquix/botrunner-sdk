@@ -53,11 +53,11 @@ Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMi
 
 ## Language models
 
-Queue `LlmChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LlmComplete`.
+Queue `LLMChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LLMComplete`.
 
 ```python
 conversation.add(
-    LlmChat(
+    LLMChat(
         name="book",
         prompt=Prompt(
             topic="Book an appointment for the caller.",
@@ -76,7 +76,7 @@ conversation.add(
 )
 ```
 
-To let the model call your code, add a `FunctionCall` tool. Handle `LlmToolCalls` and return the results with `answer_tool_calls`.
+To let the model call your code, add a `FunctionCall` tool. Handle `LLMToolCalls` and return the results with `answer_tool_calls`.
 
 ## Application secrets and files
 

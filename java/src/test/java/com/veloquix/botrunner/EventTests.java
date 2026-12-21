@@ -14,17 +14,17 @@ import com.veloquix.botrunner.events.ChannelClosed;
 import com.veloquix.botrunner.events.ConnectionMade;
 import com.veloquix.botrunner.events.ConnectionMissed;
 import com.veloquix.botrunner.events.ConversationEnded;
-import com.veloquix.botrunner.events.DtmfAnswerReceived;
+import com.veloquix.botrunner.events.DTMFAnswerReceived;
 import com.veloquix.botrunner.events.InvalidAnswerReceived;
 import com.veloquix.botrunner.events.InvalidReason;
 import com.veloquix.botrunner.events.ListenerTriggered;
-import com.veloquix.botrunner.events.LlmComplete;
-import com.veloquix.botrunner.events.LlmOutcome;
-import com.veloquix.botrunner.events.LlmToolCalls;
+import com.veloquix.botrunner.events.LLMComplete;
+import com.veloquix.botrunner.events.LLMOutcome;
+import com.veloquix.botrunner.events.LLMToolCalls;
 import com.veloquix.botrunner.events.MessageRecorded;
 import com.veloquix.botrunner.events.MissedReason;
-import com.veloquix.botrunner.events.NlpAnalysisComplete;
-import com.veloquix.botrunner.events.NlpAnswerReceived;
+import com.veloquix.botrunner.events.NLPAnalysisComplete;
+import com.veloquix.botrunner.events.NLPAnswerReceived;
 import com.veloquix.botrunner.events.NumericAnswerReceived;
 import com.veloquix.botrunner.events.OutboundCallStarted;
 import com.veloquix.botrunner.events.QueueCallbackAnswered;
@@ -35,7 +35,7 @@ import com.veloquix.botrunner.events.QueueConnected;
 import com.veloquix.botrunner.events.QueueEntered;
 import com.veloquix.botrunner.events.QueueLeft;
 import com.veloquix.botrunner.events.QueueLeftReason;
-import com.veloquix.botrunner.events.SmsReceived;
+import com.veloquix.botrunner.events.SMSReceived;
 import com.veloquix.botrunner.events.Stalled;
 import com.veloquix.botrunner.events.StringAnswerReceived;
 import com.veloquix.botrunner.events.UnknownEvent;
@@ -118,10 +118,10 @@ class EventTests {
 
         assertEquals("hello", single(StringAnswerReceived.class).value());
         assertTrue(single(YesNoAnswerReceived.class).value());
-        assertEquals("2", single(DtmfAnswerReceived.class).key());
+        assertEquals("2", single(DTMFAnswerReceived.class).key());
         assertEquals(InvalidReason.SILENCE, single(InvalidAnswerReceived.class).reason());
 
-        NlpAnswerReceived nlp = single(NlpAnswerReceived.class);
+        NLPAnswerReceived nlp = single(NLPAnswerReceived.class);
         assertEquals("wants to cancel", nlp.reply());
         assertEquals("cancel", nlp.intent());
         assertEquals("42", nlp.entities().get("orderId"));
@@ -132,11 +132,11 @@ class EventTests {
     void conversationEventsCarryTheirDetails() {
         CallReceived call = single(CallReceived.class);
         assertTrue(call.mayBeJunk());
-        assertEquals("1", call.sipHeaders().get("X-A"));
+        assertEquals("1", call.SIPHeaders().get("X-A"));
         assertEquals("billing question", call.transferredFrom().reason());
 
         assertEquals(Answerer.HUMAN, single(OutboundCallStarted.class).answerer());
-        assertEquals("hi", single(SmsReceived.class).text());
+        assertEquals("hi", single(SMSReceived.class).text());
         assertEquals(ChannelType.SMS, single(ChannelClosed.class).channel());
         assertEquals(30, single(Stalled.class).maxIdleSeconds());
         assertEquals(MissedReason.CLOSED, single(ConnectionMissed.class).reason());
@@ -167,8 +167,8 @@ class EventTests {
 
     @Test
     void llmOutcomesAreFlattened() {
-        List<LlmComplete> completed = EVENTS.stream().filter(LlmComplete.class::isInstance).map(LlmComplete.class::cast).toList();
-        List<LlmOutcome> outcomes = completed.stream().map(LlmComplete::outcome).toList();
+        List<LLMComplete> completed = EVENTS.stream().filter(LLMComplete.class::isInstance).map(LLMComplete.class::cast).toList();
+        List<LLMOutcome> outcomes = completed.stream().map(LLMComplete::outcome).toList();
 
         assertEquals("BOOKED", outcomes.get(0).code());
         assertEquals("Tuesday", outcomes.get(0).values().get("day"));
@@ -178,18 +178,18 @@ class EventTests {
         assertTrue(outcomes.get(1).isFailure());
         assertEquals("timed out", outcomes.get(1).text());
 
-        assertEquals("{\"priority\":\"high\"}", outcomes.get(2).json());
+        assertEquals("{\"priority\":\"high\"}", outcomes.get(2).JSON());
         assertEquals("DONE", outcomes.get(3).code());
         assertTrue(outcomes.get(3).values().isEmpty());
 
         assertEquals(Speaker.LLM, completed.get(0).transcript().get(0).speaker());
         assertEquals("booking", completed.get(0).transcript().get(0).chat());
 
-        LlmToolCalls calls = single(LlmToolCalls.class);
+        LLMToolCalls calls = single(LLMToolCalls.class);
         assertEquals("findSlots", calls.calls().get(0).name());
         assertEquals("Tuesday", calls.calls().get(0).parameters().get("day"));
 
-        assertEquals("billing", single(NlpAnalysisComplete.class).reply());
+        assertEquals("billing", single(NLPAnalysisComplete.class).reply());
     }
 
     @Test
@@ -203,7 +203,7 @@ class EventTests {
     void theTypeMayComeLastAndInAnyCase() throws JsonProcessingException {
         BotEvent event = Json.WIRE.readValue("{\"text\":\"hi\",\"channel\":\"sms\",\"type\":\"smsreceived\"}", BotEvent.class);
 
-        SmsReceived sms = assertInstanceOf(SmsReceived.class, event);
+        SMSReceived sms = assertInstanceOf(SMSReceived.class, event);
         assertEquals("hi", sms.text());
         assertEquals(ChannelType.SMS, sms.channel());
     }

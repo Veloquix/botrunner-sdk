@@ -122,14 +122,14 @@ public class ConversationTests
     {
         Assert.Throws<BotRunnerException>(() => Call().Ask("q", "Hi?", channel: ChannelType.Chat));
         Assert.Throws<BotRunnerException>(() => Chat().Ask("q", "Hi?", channel: ChannelType.Phone));
-        Chat().Ask("q", "Hi?", channel: ChannelType.Sms);
+        Chat().Ask("q", "Hi?", channel: ChannelType.SMS);
     }
 
     [Fact]
     public void IncompleteActions_AreRejected()
     {
         var conversation = Call();
-        conversation.Add(new LlmChat { Name = "chat" });
+        conversation.Add(new LLMChat { Name = "chat" });
 
         var error = Assert.Throws<BotRunnerException>(conversation.ToResponseJson);
         Assert.Contains("chat", error.Message);

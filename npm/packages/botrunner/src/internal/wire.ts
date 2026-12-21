@@ -5,8 +5,8 @@ import type {
   ConversationStrategy,
   ExpectedOutcome,
   Field,
-  NlpEntity,
-  NlpIntent,
+  NLPEntity,
+  NLPIntent,
   OutcomeData,
   Prompt,
   QuestionBase,
@@ -41,15 +41,15 @@ function missingPart(action: BotAction): string | undefined {
       return isEmpty((loose.output as { audio?: unknown } | undefined)?.audio) ? "audio" : undefined;
     case "PlayAudio":
       return isEmpty(loose.audio) ? "audio" : undefined;
-    case "SendDtmf":
+    case "SendDTMF":
       return loose.keys == null || loose.keys === "" ? "keys" : undefined;
-    case "NlpAnalysis":
+    case "NLPAnalysis":
       return loose.text == null ? "text" : undefined;
-    case "LlmChat":
+    case "LLMChat":
       return loose.prompt == null ? "a prompt" : undefined;
-    case "LlmOnePass":
+    case "LLMOnePass":
       return loose.prompt == null ? "a prompt" : loose.input == null ? "input" : undefined;
-    case "LlmToolResults":
+    case "LLMToolResults":
       return loose.chatName == null || loose.chatName === "" ? "a chat name" : undefined;
     default:
       return undefined;
@@ -68,7 +68,7 @@ export function actionToWire(action: BotAction): Wire {
         type: "Talk",
         message: action.message,
         spokenMessage: action.spokenMessage,
-        usesSSML: action.usesSsml ?? false,
+        usesSSML: action.usesSSML ?? false,
         languageCode: action.languageCode,
         channelType: action.channelType ?? "Unknown",
         voice: action.voice,
@@ -81,7 +81,7 @@ export function actionToWire(action: BotAction): Wire {
         type: "AskQuestion",
         message: action.message,
         spokenMessage: action.spokenMessage,
-        usesSSML: action.usesSsml ?? false,
+        usesSSML: action.usesSSML ?? false,
         voice: action.voice,
         sensitive: action.sensitive ?? false,
         ...question(action),
@@ -107,9 +107,9 @@ export function actionToWire(action: BotAction): Wire {
         connectionId: connection(action.connectionId),
         name: action.name,
       };
-    case "SendDtmf":
+    case "SendDTMF":
       return { type: "SendDTMF", keys: action.keys, connectionId: connection(action.connectionId), name: action.name };
-    case "SendSms":
+    case "SendSMS":
       return { type: "SendSMS", toNumber: action.toNumber, message: action.message, name: action.name };
     case "ClearAudio":
     case "EndConversation":
@@ -131,7 +131,7 @@ export function actionToWire(action: BotAction): Wire {
         connectionId: connection(action.connectionId),
         name: action.name,
       };
-    case "NlpAnalysis":
+    case "NLPAnalysis":
       return {
         type: "NLPAnalysis",
         text: action.text,
@@ -142,7 +142,7 @@ export function actionToWire(action: BotAction): Wire {
         connectionId: connection(action.connectionId),
         name: action.name,
       };
-    case "LlmChat":
+    case "LLMChat":
       return {
         type: "LLMHandling",
         chatName: action.chatName ?? "",
@@ -158,7 +158,7 @@ export function actionToWire(action: BotAction): Wire {
         connectionId: connection(action.connectionId),
         name: action.name,
       };
-    case "LlmOnePass":
+    case "LLMOnePass":
       return {
         type: "LLMOnePass",
         chatName: action.chatName ?? "",
@@ -169,7 +169,7 @@ export function actionToWire(action: BotAction): Wire {
         connectionId: connection(action.connectionId),
         name: action.name,
       };
-    case "LlmToolResults":
+    case "LLMToolResults":
       return {
         type: "LLMToolResults",
         chatName: action.chatName,
@@ -270,7 +270,7 @@ function question(action: QuestionBase): Wire {
       silenceTimeoutInMilliseconds: whole(action.voiceTimeouts.silenceMilliseconds),
       segmentationSilenceTimeoutInMilliseconds: whole(action.voiceTimeouts.pauseMilliseconds),
     },
-    smsChannelOverrides: textTimeouts(action.smsTimeouts),
+    smsChannelOverrides: textTimeouts(action.SMSTimeouts),
     chatChannelOverrides: textTimeouts(action.chatTimeouts),
     canRecord: action.recordQuestion ?? true,
     canRecordResponse: action.recordAnswer ?? true,
@@ -315,7 +315,7 @@ function input(allowed: AllowedInput): Wire {
       };
     case "YesNoInput":
       return { type: "YesNoInput", voiceAndDTMFUsage: allowed.mode ?? "BothAllowed" };
-    case "DtmfInput":
+    case "DTMFInput":
       return {
         type: "DTMFInput",
         allowedEntries: (allowed.options ?? []).map((option) => ({ key: option.key, keywords: [...(option.keywords ?? [])] })),
@@ -331,7 +331,7 @@ function input(allowed: AllowedInput): Wire {
         onWaitMessage: allowed.onWaitMessage,
         onWaitEndedMessage: allowed.onWaitEndedMessage,
       };
-    case "NlpInput":
+    case "NLPInput":
       return {
         type: "NLPInput",
         instructions: allowed.instructions,
@@ -435,7 +435,7 @@ function outcomeData(data: OutcomeData): Wire {
       return { type: "StringOutcomeData", howToPopulate: data.howToPopulate };
     case "ValuesOutcomeData":
       return { type: "KVPsOutcomeData", kvPs: (data.values ?? []).map(field) };
-    case "JsonOutcomeData":
+    case "JSONOutcomeData":
       return { type: "JSONOutcomeData", schema: data.schema, properties: (data.properties ?? []).map(typedField) };
     default:
       return unknownType("outcome data", data);
@@ -474,11 +474,11 @@ function strategy(value: ConversationStrategy): Wire {
   }
 }
 
-function intent(value: NlpIntent): Wire {
+function intent(value: NLPIntent): Wire {
   return { name: value.name, description: value.description };
 }
 
-function entity(value: NlpEntity): Wire {
+function entity(value: NLPEntity): Wire {
   return {
     name: value.name,
     description: value.description,

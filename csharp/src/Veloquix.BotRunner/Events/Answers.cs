@@ -62,13 +62,13 @@ public sealed class YesNoAnswerReceived : Answer
 }
 
 /// <summary>A menu option was chosen, by key or by saying one of its keywords.</summary>
-public sealed class DtmfAnswerReceived : Answer
+public sealed class DTMFAnswerReceived : Answer
 {
     public string Key { get; set; }
 }
 
 /// <summary>The answer as interpreted by natural-language understanding.</summary>
-public sealed class NlpAnswerReceived : Answer
+public sealed class NLPAnswerReceived : Answer
 {
     /// <summary>Notes on how the answer was read.</summary>
     public string Judgment { get; set; }
@@ -79,11 +79,11 @@ public sealed class NlpAnswerReceived : Answer
     public string Intent { get; set; }
     /// <summary>Extracted values by entity name; nested values are JSON text.</summary>
     public Dictionary<string, string> Entities { get; set; } = [];
-    public NlpConfidence Confidence { get; set; }
+    public NLPConfidence Confidence { get; set; }
 }
 
 /// <summary>Self-reported confidence; each member is "complete", "high", "medium", or "not".</summary>
-public sealed class NlpConfidence
+public sealed class NLPConfidence
 {
     public string Intent { get; set; }
     public string Entities { get; set; }

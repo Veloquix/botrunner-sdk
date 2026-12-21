@@ -14,7 +14,7 @@ public sealed class Connection
 public sealed class Channels
 {
     public PhoneChannel Phone { get; set; }
-    public SmsChannel Sms { get; set; }
+    public SMSChannel SMS { get; set; }
     public ChatChannel Chat { get; set; }
 }
 
@@ -31,7 +31,7 @@ public sealed class PhoneChannel
 }
 
 /// <summary>A text message thread between the person and the bot.</summary>
-public sealed class SmsChannel
+public sealed class SMSChannel
 {
     public string UserNumber { get; set; }
     public string BotNumber { get; set; }

@@ -9,15 +9,15 @@ import java.util.List;
 
 /** Accepts one option from a menu; each option is a phone key plus the words that also select it. */
 @JsonTypeName("DTMFInput")
-public final class DtmfInput extends AllowedInput {
+public final class DTMFInput extends AllowedInput {
     @JsonProperty("allowedEntries")
     private List<MenuOption> options;
 
     @JsonProperty("voiceAndDTMFUsage")
     private InputMode mode = InputMode.BOTH;
 
-    /** Creates the dtmf input from its options. */
-    public DtmfInput(MenuOption... options) {
+    /** Creates the DTMF input from its options. */
+    public DTMFInput(MenuOption... options) {
         this.options = new ArrayList<>(Arrays.asList(options));
     }
 
@@ -32,7 +32,7 @@ public final class DtmfInput extends AllowedInput {
     }
 
     /** Sets whether speech, the keypad, or both are accepted. */
-    public DtmfInput mode(InputMode value) {
+    public DTMFInput mode(InputMode value) {
         this.mode = value;
         return this;
     }

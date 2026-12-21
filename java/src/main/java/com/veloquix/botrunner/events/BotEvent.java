@@ -8,14 +8,14 @@ import java.util.UUID;
  * concrete type to decide what to do next.
  */
 public sealed interface BotEvent permits Answer,
-        InvalidAnswerReceived, CallReceived, OutboundCallStarted, SmsReceived, MessageReceived,
+        InvalidAnswerReceived, CallReceived, OutboundCallStarted, SMSReceived, MessageReceived,
         Ready, Stalled, NoAudioDetected, SystemFailure, ChannelClosed, ConversationEnded,
         ConversationAbandoned, ConversationResumed, UserDisconnected, UserReconnected,
         MessageRecorded, ConnectionMissed, ConnectionMade, ConnectionClosed, ConnectionsJoined,
         TransferStarted, ListenerTriggered, ListenerStopped, UtteranceTranslated,
         TranslationStopped, QueueEntered, QueueUpdate, QueueCallbackScheduled,
-        QueueCallbackRefused, QueueCallbackAnswered, QueueConnected, QueueLeft, LlmComplete,
-        LlmToolCalls, NlpAnalysisComplete, UnknownEvent {
+        QueueCallbackRefused, QueueCallbackAnswered, QueueConnected, QueueLeft, LLMComplete,
+        LLMToolCalls, NLPAnalysisComplete, UnknownEvent {
     /** BotRunner's name for the event, e.g. {@code CallReceived}. */
     String type();
 

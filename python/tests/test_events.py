@@ -14,16 +14,16 @@ from veloquix_botrunner import (
     ConnectionMade,
     ConnectionMissed,
     ConversationEnded,
-    DtmfAnswerReceived,
+    DTMFAnswerReceived,
     InvalidAnswerReceived,
     InvalidReason,
     ListenerTriggered,
-    LlmComplete,
-    LlmToolCalls,
+    LLMComplete,
+    LLMToolCalls,
     MessageRecorded,
     MissedReason,
-    NlpAnalysisComplete,
-    NlpAnswerReceived,
+    NLPAnalysisComplete,
+    NLPAnswerReceived,
     NumericAnswerReceived,
     OutboundCallStarted,
     QueueCallbackAnswered,
@@ -34,7 +34,7 @@ from veloquix_botrunner import (
     QueueEntered,
     QueueLeft,
     QueueLeftReason,
-    SmsReceived,
+    SMSReceived,
     Speaker,
     Stalled,
     StringAnswerReceived,
@@ -98,10 +98,10 @@ def test_answers_carry_their_values() -> None:
 
     assert single(StringAnswerReceived).value == "hello"
     assert single(YesNoAnswerReceived).value is True
-    assert single(DtmfAnswerReceived).key == "2"
+    assert single(DTMFAnswerReceived).key == "2"
     assert single(InvalidAnswerReceived).reason == InvalidReason.SILENCE
 
-    nlp = single(NlpAnswerReceived)
+    nlp = single(NLPAnswerReceived)
     assert nlp.reply == "wants to cancel"
     assert nlp.intent == "cancel"
     assert nlp.entities["orderId"] == "42"
@@ -117,7 +117,7 @@ def test_conversation_events_carry_their_details() -> None:
     assert call.transferred_from.reason == "billing question"
 
     assert single(OutboundCallStarted).answerer == Answerer.HUMAN
-    assert single(SmsReceived).text == "hi"
+    assert single(SMSReceived).text == "hi"
     assert single(ChannelClosed).channel == ChannelType.SMS
     assert single(Stalled).max_idle_seconds == 30
     assert single(ConnectionMissed).reason == MissedReason.CLOSED
@@ -146,7 +146,7 @@ def test_queue_events_carry_their_details() -> None:
 
 
 def test_llm_outcomes_are_flattened() -> None:
-    completions = [event for event in EVENTS if isinstance(event, LlmComplete)]
+    completions = [event for event in EVENTS if isinstance(event, LLMComplete)]
     outcomes = [event.outcome for event in completions if event.outcome is not None]
     assert len(outcomes) == 4
 
@@ -165,11 +165,11 @@ def test_llm_outcomes_are_flattened() -> None:
     assert completions[0].transcript[0].speaker == Speaker.LLM
     assert completions[0].transcript[0].chat == "booking"
 
-    calls = single(LlmToolCalls)
+    calls = single(LLMToolCalls)
     assert calls.calls[0].name == "findSlots"
     assert calls.calls[0].parameters["day"] == "Tuesday"
 
-    assert single(NlpAnalysisComplete).reply == "billing"
+    assert single(NLPAnalysisComplete).reply == "billing"
 
 
 def test_unknown_enum_values_do_not_break_parsing() -> None:
@@ -182,7 +182,7 @@ def test_unknown_enum_values_do_not_break_parsing() -> None:
 def test_type_is_found_anywhere_and_without_regard_to_case() -> None:
     event = parse_event({"text": "hi", "extra": {"ignored": True}, "TYPE": "smsreceived", "Channel": "sms"})
 
-    assert isinstance(event, SmsReceived)
+    assert isinstance(event, SMSReceived)
     assert event.text == "hi"
     assert event.channel == ChannelType.SMS
 
@@ -196,7 +196,7 @@ def test_events_can_be_matched() -> None:
                 return f"number {value}"
             case ConnectionMissed(MissedReason.CLOSED):
                 return "closed"
-            case LlmComplete(outcome) if outcome is not None and outcome.is_failure:
+            case LLMComplete(outcome) if outcome is not None and outcome.is_failure:
                 return "failed"
             case UnknownEvent(type):
                 return f"unknown {type}"

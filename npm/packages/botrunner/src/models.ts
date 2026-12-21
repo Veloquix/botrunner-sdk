@@ -14,7 +14,7 @@ export interface Channels {
   /** The phone call, when there is one. */
   phone?: PhoneChannel;
   /** The text message thread, when there is one. */
-  sms?: SmsChannel;
+  SMS?: SMSChannel;
   /** The web chat, when there is one. */
   chat?: ChatChannel;
 }
@@ -36,7 +36,7 @@ export interface PhoneChannel {
 }
 
 /** A text message thread. */
-export interface SmsChannel {
+export interface SMSChannel {
   /** The person's phone number. */
   userNumber?: string;
   /** The bot's phone number. */

@@ -25,11 +25,11 @@ from veloquix_botrunner import (
     FunctionCall,
     InputMode,
     KeyTrigger,
-    LlmChat,
-    LlmOnePass,
+    LLMChat,
+    LLMOnePass,
     MenuOption,
-    NlpEntity,
-    NlpIntent,
+    NLPEntity,
+    NLPIntent,
     OutboundDial,
     Prompt,
     PromptFile,
@@ -130,8 +130,8 @@ def test_chat_answer_updates_variables_and_tags() -> None:
         .show_choices(Choice("order", "Mi pedido"), Choice("other", "Otra cosa"))
         .accept_natural_language(
             instructions="Summarize what the customer wants in one sentence.",
-            intents=[NlpIntent("order", "Asking about an order"), NlpIntent("other", "Anything else")],
-            entities=[NlpEntity("orderId", "The order number", "integer", required=True)],
+            intents=[NLPIntent("order", "Asking about an order"), NLPIntent("other", "Anything else")],
+            entities=[NLPEntity("orderId", "The order number", "integer", required=True)],
         )
         .with_chat_timeouts(silence=timedelta(0))
     )
@@ -166,12 +166,12 @@ def test_ready_every_action() -> None:
         "analyze",
         "I want to cancel",
         instructions="Why are they calling?",
-        intents=[NlpIntent("cancel", "Wants to cancel")],
-        entities=[NlpEntity("reason", allowed_values=["price", "moving"])],
+        intents=[NLPIntent("cancel", "Wants to cancel")],
+        entities=[NLPEntity("reason", allowed_values=["price", "moving"])],
         sensitive=True,
     )
     conversation.add(
-        LlmChat(
+        LLMChat(
             name="chat",
             chat_name="booking",
             initial_message="I need an appointment",
@@ -225,7 +225,7 @@ def test_ready_every_action() -> None:
         )
     )
     conversation.add(
-        LlmOnePass(
+        LLMOnePass(
             name="one-pass",
             input="Tuesday at 3",
             prompt=PromptFile(

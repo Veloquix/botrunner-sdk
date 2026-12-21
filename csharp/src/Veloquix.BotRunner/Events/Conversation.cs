@@ -36,7 +36,7 @@ public sealed class CallReceived : BotEvent
 {
     /// <summary>True when the call looks like spam or an autodialer.</summary>
     public bool MayBeJunk { get; set; }
-    public Dictionary<string, string> SipHeaders { get; set; } = [];
+    public Dictionary<string, string> SIPHeaders { get; set; } = [];
     /// <summary>Set when another bot handed this caller over.</summary>
     public BotTransferOrigin TransferredFrom { get; set; }
 }
@@ -58,7 +58,7 @@ public sealed class OutboundCallStarted : BotEvent
 }
 
 /// <summary>A text message arrived that is not the answer to an open question.</summary>
-public sealed class SmsReceived : BotEvent
+public sealed class SMSReceived : BotEvent
 {
     public string Text { get; set; }
 }

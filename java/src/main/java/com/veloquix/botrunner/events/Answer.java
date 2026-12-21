@@ -5,8 +5,8 @@ import java.util.List;
 
 /** The person answered a question. The concrete type says how the answer was read. */
 public sealed interface Answer extends BotEvent permits
-        NumericAnswerReceived, StringAnswerReceived, YesNoAnswerReceived, DtmfAnswerReceived,
-        NlpAnswerReceived, UserNeedsTime, UserIsReady, UserWantsHelp, UserDoesntKnow {
+        NumericAnswerReceived, StringAnswerReceived, YesNoAnswerReceived, DTMFAnswerReceived,
+        NLPAnswerReceived, UserNeedsTime, UserIsReady, UserWantsHelp, UserDoesntKnow {
     /** The name of the question this answers. */
     String questionName();
 

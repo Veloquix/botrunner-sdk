@@ -5,7 +5,7 @@ internal static class WellKnown
 {
     public const string DefaultLanguage = "en-US";
     public const string AudioFormat = "Raw16bit8kPCM";
-    public const string LlmFailureCode = "FAILURE";
+    public const string LLMFailureCode = "FAILURE";
 
     public const string CurrentLanguage = "CurrentLanguage";
     public const string FailureCount = "FailureCount";

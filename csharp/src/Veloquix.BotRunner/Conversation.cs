@@ -81,10 +81,10 @@ public sealed class Conversation
     public Connection Secondary { get; }
 
     /// <summary>The person's phone number, from the call or text channel.</summary>
-    public string UserNumber => Primary.Channels.Phone?.UserNumber ?? Primary.Channels.Sms?.UserNumber;
+    public string UserNumber => Primary.Channels.Phone?.UserNumber ?? Primary.Channels.SMS?.UserNumber;
 
     /// <summary>The bot's phone number the person called or texted.</summary>
-    public string BotNumber => Primary.Channels.Phone?.BotNumber ?? Primary.Channels.Sms?.BotNumber;
+    public string BotNumber => Primary.Channels.Phone?.BotNumber ?? Primary.Channels.SMS?.BotNumber;
 
     public Variables Variables { get; }
     public Tags Tags { get; }
@@ -205,11 +205,11 @@ public sealed class Conversation
     /// hints or SSML); the channel and language default to the conversation's.
     /// </summary>
     public Conversation Say(string name, string message, string spokenMessage = null, ChannelType? channel = null,
-        string language = null, string voice = null, bool usesSsml = false, Guid connectionId = default)
+        string language = null, string voice = null, bool usesSSML = false, Guid connectionId = default)
         => Add(new Talk
         {
             Name = name, Message = message, SpokenMessage = spokenMessage, ChannelType = channel ?? default,
-            LanguageCode = language, Voice = voice, UsesSsml = usesSsml, ConnectionId = connectionId
+            LanguageCode = language, Voice = voice, UsesSSML = usesSSML, ConnectionId = connectionId
         });
 
     /// <summary>
@@ -217,12 +217,12 @@ public sealed class Conversation
     /// <c>conversation.Ask("age", "How old are you?").AcceptNumber()</c>. The answer arrives as the next event.
     /// </summary>
     public Question Ask(string name, string message, string spokenMessage = null, ChannelType? channel = null,
-        string language = null, string voice = null, bool usesSsml = false, Guid connectionId = default)
+        string language = null, string voice = null, bool usesSSML = false, Guid connectionId = default)
     {
         var question = new AskQuestion
         {
             Name = name, Message = message, SpokenMessage = spokenMessage, ChannelType = channel ?? default,
-            LanguageCode = language, Voice = voice, UsesSsml = usesSsml, ConnectionId = connectionId
+            LanguageCode = language, Voice = voice, UsesSSML = usesSSML, ConnectionId = connectionId
         };
         Add(question);
         return question;
@@ -245,28 +245,28 @@ public sealed class Conversation
         => Add(new PlayAudio { Name = name, Audio = audio, RepeatCount = repeatCount, ConnectionId = connectionId });
 
     /// <summary>Presses phone keys on the call, e.g. to get through another system's menu.</summary>
-    public Conversation SendDtmf(string name, string keys, Guid connectionId = default)
-        => Add(new SendDtmf { Name = name, Keys = keys, ConnectionId = connectionId });
+    public Conversation SendDTMF(string name, string keys, Guid connectionId = default)
+        => Add(new SendDTMF { Name = name, Keys = keys, ConnectionId = connectionId });
 
     /// <summary>Sends a one-off text message, to the person the bot is talking to unless a number is given.</summary>
-    public Conversation SendSms(string name, string message, string toNumber = null)
-        => Add(new SendSms { Name = name, Message = message, ToNumber = toNumber });
+    public Conversation SendSMS(string name, string message, string toNumber = null)
+        => Add(new SendSMS { Name = name, Message = message, ToNumber = toNumber });
 
     /// <summary>
     /// Interprets text you already have without saying anything; the result arrives as an
-    /// NlpAnalysisComplete event. Give instructions, intents, entities, or any mix.
+    /// NLPAnalysisComplete event. Give instructions, intents, entities, or any mix.
     /// </summary>
-    public Conversation Analyze(string name, string text, string instructions = null, IEnumerable<NlpIntent> intents = null,
-        IEnumerable<NlpEntity> entities = null, bool sensitive = false)
-        => Add(new NlpAnalysis
+    public Conversation Analyze(string name, string text, string instructions = null, IEnumerable<NLPIntent> intents = null,
+        IEnumerable<NLPEntity> entities = null, bool sensitive = false)
+        => Add(new NLPAnalysis
         {
             Name = name, Text = text, Instructions = instructions, Intents = intents?.ToList() ?? [],
             Entities = entities?.ToList() ?? [], Sensitive = sensitive
         });
 
-    /// <summary>Answers an LlmToolCalls event with the results of the functions the model asked for.</summary>
+    /// <summary>Answers an LLMToolCalls event with the results of the functions the model asked for.</summary>
     public Conversation AnswerToolCalls(string name, string chatName, params ToolResult[] results)
-        => Add(new LlmToolResults { Name = name, ChatName = chatName, Results = results.ToList() });
+        => Add(new LLMToolResults { Name = name, ChatName = chatName, Results = results.ToList() });
 
     /// <summary>
     /// Starts listening in the background of a call for any of the keywords; a ListenerTriggered event
@@ -343,7 +343,7 @@ public sealed class Conversation
 
     /// <summary>
     /// Queues any action. Use this for the ones without a shortcut method, such as an
-    /// <see cref="LlmChat"/>. A missing language or channel is filled in from the conversation.
+    /// <see cref="LLMChat"/>. A missing language or channel is filled in from the conversation.
     /// </summary>
     public Conversation Add(BotAction action)
     {
@@ -364,7 +364,7 @@ public sealed class Conversation
                 }
 
                 break;
-            case LlmChat chat:
+            case LLMChat chat:
                 chat.ChannelType = OrDefault(chat.ChannelType);
                 break;
             case BackgroundListener listener:
@@ -467,14 +467,14 @@ public sealed class Conversation
         }
 
         var channels = Primary.Channels;
-        if (channels.Phone != null && channels.Sms == null)
+        if (channels.Phone != null && channels.SMS == null)
         {
             return ChannelType.Phone;
         }
 
-        if (channels.Sms != null && channels.Phone == null)
+        if (channels.SMS != null && channels.Phone == null)
         {
-            return ChannelType.Sms;
+            return ChannelType.SMS;
         }
 
         return channels.Chat != null ? ChannelType.Chat : null;
@@ -530,12 +530,12 @@ public sealed class Conversation
             AskQuestion { Message: null } => "a message",
             AskAudio { Output: null } or AskAudio { Output.Audio: null or { Length: 0 } } => "audio",
             PlayAudio { Audio: null or { Length: 0 } } => "audio",
-            SendDtmf { Keys: null or "" } => "keys",
-            NlpAnalysis { Text: null } => "text",
-            LlmChat { Prompt: null } => "a prompt",
-            LlmOnePass { Prompt: null } => "a prompt",
-            LlmOnePass { Input: null } => "input",
-            LlmToolResults { ChatName: null or "" } => "a chat name",
+            SendDTMF { Keys: null or "" } => "keys",
+            NLPAnalysis { Text: null } => "text",
+            LLMChat { Prompt: null } => "a prompt",
+            LLMOnePass { Prompt: null } => "a prompt",
+            LLMOnePass { Input: null } => "input",
+            LLMToolResults { ChatName: null or "" } => "a chat name",
             _ => null
         };
 

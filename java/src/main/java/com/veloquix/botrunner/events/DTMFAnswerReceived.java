@@ -11,7 +11,7 @@ import java.util.UUID;
  * A menu option was chosen, by key or by saying one of its keywords; {@code key} is the option's
  * key.
  */
-public record DtmfAnswerReceived(
+public record DTMFAnswerReceived(
         String type,
         UUID connectionId,
         ChannelType channel,
@@ -22,7 +22,7 @@ public record DtmfAnswerReceived(
         OffsetDateTime timestamp,
         String key) implements Answer {
     /** Replaces members BotRunner left out with their empty values. */
-    public DtmfAnswerReceived {
+    public DTMFAnswerReceived {
         validationFailures = Defaults.list(validationFailures);
     }
 }

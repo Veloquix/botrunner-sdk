@@ -6,8 +6,8 @@ import java.util.UUID;
 
 /** An action aimed at one connection. Leave the connection id unset for the primary connection. */
 public abstract sealed class ConnectionAction<T extends ConnectionAction<T>> extends BotAction
-        permits Talk, PlayAudio, SendDtmf, ClearAudio, CloseChannel, EndConversation, RecordMessage, NlpAnalysis,
-        LlmChat, LlmOnePass, LlmToolResults, BackgroundListener, StopListener, OutboundDial, CloseConnection,
+        permits Talk, PlayAudio, SendDTMF, ClearAudio, CloseChannel, EndConversation, RecordMessage, NLPAnalysis,
+        LLMChat, LLMOnePass, LLMToolResults, BackgroundListener, StopListener, OutboundDial, CloseConnection,
         Question {
     @JsonProperty("connectionId")
     private UUID connectionId = WellKnown.EMPTY_ID;

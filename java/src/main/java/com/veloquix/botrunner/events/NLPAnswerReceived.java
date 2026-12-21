@@ -14,7 +14,7 @@ import java.util.UUID;
  * the intents you offered or "none", and {@code entities} the extracted values by entity name, with
  * nested values as JSON text.
  */
-public record NlpAnswerReceived(
+public record NLPAnswerReceived(
         String type,
         UUID connectionId,
         ChannelType channel,
@@ -27,9 +27,9 @@ public record NlpAnswerReceived(
         @JsonProperty("answer") String reply,
         String intent,
         Map<String, String> entities,
-        NlpConfidence confidence) implements Answer {
+        NLPConfidence confidence) implements Answer {
     /** Replaces members BotRunner left out with their empty values. */
-    public NlpAnswerReceived {
+    public NLPAnswerReceived {
         validationFailures = Defaults.list(validationFailures);
         entities = Defaults.map(entities);
     }
