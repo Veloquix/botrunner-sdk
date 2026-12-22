@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.Signature;
+import java.security.cert.X509Certificate;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.RSAPublicKeySpec;
 import java.time.Duration;
@@ -47,6 +48,7 @@ public final class TokenValidator {
     private final KeyFetcher fetchKeys;
     private final URI keysUrl;
     private final Set<String> issuers = new LinkedHashSet<>();
+    private final X509Certificate certificateAuthority;
     private final Object keyLock = new Object();
     private volatile KeySet keys;
 
@@ -55,6 +57,12 @@ public final class TokenValidator {
      * are accepted, and optionally a replacement for the HTTP download of the signing keys.
      */
     public TokenValidator(String authority, BiPredicate<String, String> accepts, KeyFetcher fetchKeys) {
+        this(authority, accepts, fetchKeys, SigningCertificate.AUTHORITY);
+    }
+
+    /** As above, with the authority (PEM) that vouches for the certificates Veloquix's tokens carry. */
+    public TokenValidator(String authority, BiPredicate<String, String> accepts, KeyFetcher fetchKeys,
+            String certificateAuthority) {
         this.accepts = accepts;
         this.fetchKeys = fetchKeys != null ? fetchKeys : TokenValidator::download;
 
@@ -62,9 +70,9 @@ public final class TokenValidator {
         this.keysUrl = URI.create(normalized + ".well-known/jwks");
 
         // The default issuer is known by two names; any other authority only trusts itself.
-        List<String> names = normalized.equals(DEFAULT_AUTHORITY) || normalized.equals(ALTERNATE_AUTHORITY)
-                ? List.of(DEFAULT_AUTHORITY, ALTERNATE_AUTHORITY)
-                : List.of(normalized);
+        boolean isVeloquix = normalized.equals(DEFAULT_AUTHORITY) || normalized.equals(ALTERNATE_AUTHORITY);
+        this.certificateAuthority = isVeloquix ? SigningCertificate.read(certificateAuthority) : null;
+        List<String> names = isVeloquix ? List.of(DEFAULT_AUTHORITY, ALTERNATE_AUTHORITY) : List.of(normalized);
         for (String name : names) {
             issuers.add(name);
             issuers.add(trimSlashes(name));
@@ -111,9 +119,30 @@ public final class TokenValidator {
         }
     }
 
-    /** Verifies the signature first and only then looks at what the token claims. Returns what is wrong, or null. */
+    /**
+     * Finds the key the issuer's word rests on, verifies the signature and only then looks at the rest of
+     * what the token claims. Returns what is wrong, or null.
+     */
     private String check(Jwt jwt, boolean refreshKeys) throws Exception {
-        List<SigningKey> candidates = candidates(jwt.keyId, keys(refreshKeys));
+        JsonNode claims = Json.VARIABLES.readTree(jwt.payload);
+        if (claims == null || !claims.isObject()) {
+            return "the token has no claims";
+        }
+
+        String issuer = claims.path("iss").textValue();
+        RSAPublicKey carried = certificateAuthority == null
+                ? null
+                : SigningCertificate.trustedKey(jwt.certificates, issuer, certificateAuthority);
+        List<SigningKey> candidates;
+        if (carried != null) {
+            candidates = List.of(new SigningKey(jwt.keyId, carried));
+        } else if (!issuers.contains(issuer)) {
+            // The published keys only speak for the authority they came from.
+            return "the token comes from an issuer this bot does not trust";
+        } else {
+            candidates = candidates(jwt.keyId, keys(refreshKeys));
+        }
+
         if (candidates.isEmpty()) {
             return KEY_NOT_FOUND;
         }
@@ -125,16 +154,6 @@ public final class TokenValidator {
 
         if (!signed) {
             return "the token's signature is not valid";
-        }
-
-        JsonNode claims = Json.VARIABLES.readTree(jwt.payload);
-        if (claims == null || !claims.isObject()) {
-            return "the token has no claims";
-        }
-
-        JsonNode issuer = claims.get("iss");
-        if (issuer == null || !issuer.isTextual() || !issuers.contains(issuer.textValue())) {
-            return "the token comes from an issuer this bot does not trust";
         }
 
         JsonNode expires = claims.get("exp");
@@ -279,6 +298,7 @@ public final class TokenValidator {
     private static final class Jwt {
         String problem;
         String keyId;
+        JsonNode certificates;
         byte[] signedBytes;
         byte[] payload;
         byte[] signature;
@@ -312,6 +332,7 @@ public final class TokenValidator {
                 jwt.problem = "the token requires an extension this SDK does not support";
             } else {
                 jwt.keyId = header.path("kid").isTextual() ? header.path("kid").textValue() : null;
+                jwt.certificates = header.path("x5c");
                 jwt.signedBytes = (parts[0] + "." + parts[1]).getBytes(StandardCharsets.US_ASCII);
             }
 

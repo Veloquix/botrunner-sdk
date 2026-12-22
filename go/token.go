@@ -5,6 +5,7 @@ import (
 	"crypto"
 	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -57,6 +58,7 @@ type tokenValidator struct {
 	client        *http.Client
 	keysURL       string
 	issuers       []string
+	authority     *x509.Certificate // vouches for the certificates tokens carry; nil for another issuer
 	now           func() time.Time
 
 	fetching    sync.Mutex // held while the keys are being fetched
@@ -71,8 +73,10 @@ func newTokenValidator(options Options, authority string, logger *slog.Logger, c
 
 	// The default issuer is known by two names; any other authority only trusts itself.
 	names := []string{authority}
+	var certificateAuthority *x509.Certificate
 	if authority == defaultAuthority || authority == alternateAuthority {
 		names = []string{defaultAuthority, alternateAuthority}
+		certificateAuthority = parseAuthority(veloquixAuthority)
 	}
 	var issuers []string
 	for _, name := range names {
@@ -87,6 +91,7 @@ func newTokenValidator(options Options, authority string, logger *slog.Logger, c
 		client:        client,
 		keysURL:       authority + ".well-known/jwks",
 		issuers:       issuers,
+		authority:     certificateAuthority,
 		now:           time.Now,
 	}
 }
@@ -147,13 +152,30 @@ func (v *tokenValidator) verify(ctx context.Context, token string) (map[string]j
 		return nil, errors.New("the token signature is unreadable")
 	}
 
-	key, err := v.findKey(ctx, keyID, false)
-	if errors.Is(err, errKeyNotFound) {
-		// The signing key may have been rotated since the keys were fetched.
-		key, err = v.findKey(ctx, keyID, true)
+	var claims map[string]json.RawMessage
+	if err := decodeSegment(segments[1], &claims); err != nil {
+		return nil, fmt.Errorf("the token payload is unreadable: %w", err)
 	}
-	if err != nil {
-		return nil, err
+	issuer, _ := jsonString(claims["iss"])
+
+	now := v.now()
+	var key *rsa.PublicKey
+	if v.authority != nil {
+		key = certificateKey(header["x5c"], issuer, v.authority, now)
+	}
+	if key == nil {
+		// The published keys only speak for the authority they came from.
+		if !slices.Contains(v.issuers, issuer) {
+			return nil, errors.New("the token comes from an issuer that is not trusted")
+		}
+		key, err = v.findKey(ctx, keyID, false)
+		if errors.Is(err, errKeyNotFound) {
+			// The signing key may have been rotated since the keys were fetched.
+			key, err = v.findKey(ctx, keyID, true)
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	digest := sha256.Sum256([]byte(segments[0] + "." + segments[1]))
@@ -161,17 +183,6 @@ func (v *tokenValidator) verify(ctx context.Context, token string) (map[string]j
 		return nil, errors.New("the token signature does not match")
 	}
 
-	var claims map[string]json.RawMessage
-	if err := decodeSegment(segments[1], &claims); err != nil {
-		return nil, fmt.Errorf("the token payload is unreadable: %w", err)
-	}
-
-	issuer, ok := jsonString(claims["iss"])
-	if !ok || !slices.Contains(v.issuers, issuer) {
-		return nil, errors.New("the token comes from an issuer that is not trusted")
-	}
-
-	now := v.now()
 	expires, ok := jsonTime(claims["exp"])
 	if !ok {
 		return nil, errors.New("the token has no expiry")

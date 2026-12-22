@@ -11,6 +11,8 @@ and write exactly the same JSON.
 | `fixtures/events.json` | One of every event (plus one from the future) to parse. |
 | `fixtures/secrets.json` | Sealed secret values and what they open to. |
 | `fixtures/dates.json` | Inputs and expected results for digit-only date parsing. |
+| `fixtures/tokens.json` | Tokens every SDK must accept or refuse, and whether it may ask for the published keys to decide. Written by `generate_tokens.py` with throwaway keys. |
+| `ca.crt` | Veloquix's certificate authority. Each SDK carries a copy, checked against this one, to verify the certificate a token brings with it. |
 | `languages.json` | The language catalog each SDK exposes as constants. |
 
 The three scenarios are implemented in `csharp/tests/Veloquix.BotRunner.Tests/ScenarioTests.cs`;

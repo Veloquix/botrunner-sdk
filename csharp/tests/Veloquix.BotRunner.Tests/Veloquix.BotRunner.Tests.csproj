@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Veloquix.BotRunner\Veloquix.BotRunner.csproj" />
     <None Include="..\..\..\spec\fixtures\**\*" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\spec\ca.crt" LinkBase="spec" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\spec\languages.json" Link="languages.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -12,6 +12,8 @@ internal static class Fixtures
 
     public static string Read(string name) => File.ReadAllText(Path.Combine(OutputRoot, name));
 
+    public static string ReadSpec(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "spec", name));
+
     /// <summary>
     /// Compares a response with its fixture as JSON, ignoring formatting and property order. Run the
     /// tests with <c>UPDATE_FIXTURES</c> set to the repository's <c>spec/fixtures</c> path to rewrite them.

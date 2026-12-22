@@ -1,5 +1,15 @@
-import { createLocalJWKSet, errors, jwtVerify, type JSONWebKeySet, type JWTPayload } from "jose";
+import { X509Certificate } from "node:crypto";
+import {
+  createLocalJWKSet,
+  decodeJwt,
+  decodeProtectedHeader,
+  errors,
+  jwtVerify,
+  type JSONWebKeySet,
+  type JWTPayload,
+} from "jose";
 import type { BotRunnerLogger, BotRunnerOptions } from "../botRunner.js";
+import { certificateKey, veloquixAuthority } from "./signingCertificate.js";
 
 const defaultAuthority = "https://auth.veloquix.com/";
 const alternateAuthority = "https://auth.live.veloquix.com/";
@@ -8,6 +18,7 @@ const applicationIdClaim = "ApplicationId";
 const clockSkewSeconds = 300;
 const minimumKeyRefreshIntervalMilliseconds = 30_000;
 const keyFetchTimeoutMilliseconds = 10_000;
+const verifyOptions = { algorithms: ["RS256"], clockTolerance: clockSkewSeconds, requiredClaims: ["exp"] };
 
 /** Who a verified webhook call is for. */
 export interface Caller {
@@ -30,11 +41,17 @@ export class TokenValidator {
   readonly #fetchKeys: FetchKeys;
   readonly #keysUrl: URL;
   readonly #issuers: string[];
+  readonly #certificateAuthority: X509Certificate | undefined;
   #keys: KeySet | undefined;
   #keysFetched = 0;
   #fetching: Promise<KeySet> | undefined;
 
-  constructor(options: BotRunnerOptions, logger: BotRunnerLogger, fetchKeys: FetchKeys = fetchKeysOverHttp) {
+  constructor(
+    options: BotRunnerOptions,
+    logger: BotRunnerLogger,
+    fetchKeys: FetchKeys = fetchKeysOverHttp,
+    certificateAuthority: string = veloquixAuthority,
+  ) {
     this.#options = options;
     this.#logger = logger;
     this.#fetchKeys = fetchKeys;
@@ -43,11 +60,10 @@ export class TokenValidator {
     this.#keysUrl = new URL(".well-known/jwks", authority);
 
     // The default issuer is known by two names; any other authority only trusts itself.
-    const issuers =
-      authority === defaultAuthority || authority === alternateAuthority
-        ? [defaultAuthority, alternateAuthority]
-        : [authority];
+    const isVeloquix = authority === defaultAuthority || authority === alternateAuthority;
+    const issuers = isVeloquix ? [defaultAuthority, alternateAuthority] : [authority];
     this.#issuers = issuers.flatMap((issuer) => [issuer, issuer.replace(/\/+$/, "")]);
+    this.#certificateAuthority = isVeloquix ? new X509Certificate(certificateAuthority) : undefined;
   }
 
   /** Returns who the call is for, or `undefined` when it must be refused. */
@@ -84,6 +100,20 @@ export class TokenValidator {
   }
 
   private async verify(token: string): Promise<JWTPayload> {
+    const { iss } = decodeJwt(token);
+    const carried =
+      this.#certificateAuthority &&
+      certificateKey(decodeProtectedHeader(token).x5c, iss, this.#certificateAuthority);
+    if (carried) {
+      const { payload } = await jwtVerify(token, carried, verifyOptions);
+      return payload;
+    }
+
+    // The published keys only speak for the authority they came from.
+    if (iss === undefined || !this.#issuers.includes(iss)) {
+      throw new errors.JWTClaimValidationFailed("the token's issuer is not trusted", {}, "iss", "check_failed");
+    }
+
     try {
       return await this.verifyWith(token, await this.keys(false));
     } catch (error) {
@@ -97,12 +127,7 @@ export class TokenValidator {
   }
 
   private async verifyWith(token: string, keys: KeySet): Promise<JWTPayload> {
-    const { payload } = await jwtVerify(token, keys, {
-      algorithms: ["RS256"],
-      issuer: this.#issuers,
-      clockTolerance: clockSkewSeconds,
-      requiredClaims: ["exp"],
-    });
+    const { payload } = await jwtVerify(token, keys, verifyOptions);
     return payload;
   }
 

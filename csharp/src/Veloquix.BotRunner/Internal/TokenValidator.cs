@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -34,11 +35,13 @@ internal sealed class TokenValidator
     private readonly Func<Uri, CancellationToken, Task<string>> _fetchKeys;
     private readonly Uri _keysUrl;
     private readonly string[] _issuers;
+    private readonly X509Certificate2 _certificateAuthority;
     private readonly SemaphoreSlim _keyLock = new(1, 1);
     private JsonWebKeySet _keys;
     private DateTimeOffset _keysFetched = DateTimeOffset.MinValue;
 
-    public TokenValidator(BotRunnerOptions options, ILogger logger, Func<Uri, CancellationToken, Task<string>> fetchKeys = null)
+    public TokenValidator(BotRunnerOptions options, ILogger logger, Func<Uri, CancellationToken, Task<string>> fetchKeys = null,
+        string certificateAuthority = SigningCertificate.Authority)
     {
         _options = options;
         _logger = logger;
@@ -48,10 +51,10 @@ internal sealed class TokenValidator
         _keysUrl = new Uri(new Uri(authority), ".well-known/jwks");
 
         // The default issuer is known by two names; any other authority only trusts itself.
-        string[] issuers = authority is DefaultAuthority or AlternateAuthority
-            ? [DefaultAuthority, AlternateAuthority]
-            : [authority];
+        var isVeloquix = authority is DefaultAuthority or AlternateAuthority;
+        string[] issuers = isVeloquix ? [DefaultAuthority, AlternateAuthority] : [authority];
         _issuers = issuers.SelectMany(issuer => new[] { issuer, issuer.TrimEnd('/') }).ToArray();
+        _certificateAuthority = isVeloquix ? X509Certificate2.CreateFromPem(certificateAuthority) : null;
     }
 
     /// <summary>Returns who the call is for, or null when it must be refused.</summary>
@@ -66,11 +69,15 @@ internal sealed class TokenValidator
 
         try
         {
-            var result = await ValidateAsync(token, refreshKeys: false, cancellationToken);
-            if (!result.IsValid && result.Exception is SecurityTokenSignatureKeyNotFoundException)
+            var jwt = Handler.ReadJsonWebToken(token);
+            var carried = _certificateAuthority == null ? null : SigningCertificate.TrustedKey(jwt, _certificateAuthority);
+            var result = carried != null
+                ? await ValidateAsync(token, [jwt.Issuer], [carried])
+                : await ValidateAsync(token, _issuers, await KeysFor(jwt, refresh: false, cancellationToken));
+            if (carried == null && !result.IsValid && result.Exception is SecurityTokenSignatureKeyNotFoundException)
             {
                 // The signing key may have been rotated since the keys were fetched.
-                result = await ValidateAsync(token, refreshKeys: true, cancellationToken);
+                result = await ValidateAsync(token, _issuers, await KeysFor(jwt, refresh: true, cancellationToken));
             }
 
             if (!result.IsValid)
@@ -98,20 +105,22 @@ internal sealed class TokenValidator
         }
     }
 
-    private async Task<TokenValidationResult> ValidateAsync(string token, bool refreshKeys, CancellationToken cancellationToken)
-    {
-        var parameters = new TokenValidationParameters
+    private static async Task<TokenValidationResult> ValidateAsync(string token, string[] issuers, IEnumerable<SecurityKey> keys)
+        => await Handler.ValidateTokenAsync(token, new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidIssuers = _issuers,
+            ValidIssuers = issuers,
             ValidateAudience = false,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKeys = await GetKeysAsync(refreshKeys, cancellationToken),
+            IssuerSigningKeys = keys,
             ValidateLifetime = true
-        };
+        });
 
-        return await Handler.ValidateTokenAsync(token, parameters);
-    }
+    // The published keys only speak for the authority they came from, so nobody else's token needs them.
+    private async Task<IEnumerable<SecurityKey>> KeysFor(JsonWebToken token, bool refresh, CancellationToken cancellationToken)
+        => _issuers.Contains(token.Issuer)
+            ? await GetKeysAsync(refresh, cancellationToken)
+            : throw new SecurityTokenInvalidIssuerException($"The token comes from '{token.Issuer}', without a certificate that proves it.");
 
     private async Task<IEnumerable<SecurityKey>> GetKeysAsync(bool refresh, CancellationToken cancellationToken)
     {

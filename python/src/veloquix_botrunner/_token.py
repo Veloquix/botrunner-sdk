@@ -17,6 +17,9 @@ from datetime import timedelta
 from typing import Any
 
 import jwt
+from cryptography import x509
+
+from ._certificate import AUTHORITY, certificate_key
 
 DEFAULT_AUTHORITY = "https://auth.veloquix.com/"
 _ALTERNATE_AUTHORITY = "https://auth.live.veloquix.com/"
@@ -61,12 +64,12 @@ class TokenValidator:
         self._keys_url = authority + ".well-known/jwks"
 
         # The default issuer is known by two names; any other authority only trusts itself.
-        issuers = (
-            [DEFAULT_AUTHORITY, _ALTERNATE_AUTHORITY]
-            if authority in (DEFAULT_AUTHORITY, _ALTERNATE_AUTHORITY)
-            else [authority]
-        )
+        is_veloquix = authority in (DEFAULT_AUTHORITY, _ALTERNATE_AUTHORITY)
+        issuers = [DEFAULT_AUTHORITY, _ALTERNATE_AUTHORITY] if is_veloquix else [authority]
         self._issuers = {name for issuer in issuers for name in (issuer, issuer.rstrip("/"))}
+        self._certificate_authority = (
+            x509.load_pem_x509_certificate(AUTHORITY.encode()) if is_veloquix else None
+        )
 
         self._key_lock = threading.Lock()
         self._keys: list[jwt.PyJWK] | None = None
@@ -106,7 +109,18 @@ class TokenValidator:
             return None
 
     def _decode(self, token: str, *, refresh_keys: bool) -> dict[str, Any]:
-        key_id = jwt.get_unverified_header(token).get("kid")
+        header = jwt.get_unverified_header(token)
+        issuer = jwt.decode(token, options={"verify_signature": False}).get("iss")
+        if self._certificate_authority is not None:
+            carried = certificate_key(header.get("x5c"), issuer, self._certificate_authority)
+            if carried is not None:
+                return _verify(token, carried)
+
+        # The published keys only speak for the authority they came from.
+        if issuer not in self._issuers:
+            raise jwt.InvalidIssuerError("the token's issuer is not trusted")
+
+        key_id = header.get("kid")
         keys = self._get_keys(refresh=refresh_keys)
         candidates = [key for key in keys if key.key_id == key_id] if key_id is not None else keys
         if not candidates:
@@ -115,25 +129,9 @@ class TokenValidator:
         failure: jwt.PyJWTError | None = None
         for key in candidates:
             try:
-                claims: dict[str, Any] = jwt.decode(
-                    token,
-                    key.key,
-                    algorithms=[_ALGORITHM],
-                    leeway=_CLOCK_SKEW,
-                    options={
-                        "require": ["exp"],
-                        "verify_aud": False,
-                        "verify_iss": False,
-                        "verify_iat": False,
-                    },
-                )
+                return _verify(token, key.key)
             except jwt.InvalidSignatureError as error:
                 failure = error
-                continue
-
-            if claims.get("iss") not in self._issuers:
-                raise jwt.InvalidIssuerError("the token's issuer is not trusted")
-            return claims
 
         assert failure is not None
         raise failure
@@ -150,6 +148,22 @@ class TokenValidator:
                 self._keys = _read_keys(self._fetch_keys(self._keys_url))
                 self._keys_fetched = time.monotonic()
             return self._keys
+
+
+def _verify(token: str, key: Any) -> dict[str, Any]:
+    claims: dict[str, Any] = jwt.decode(
+        token,
+        key,
+        algorithms=[_ALGORITHM],
+        leeway=_CLOCK_SKEW,
+        options={
+            "require": ["exp"],
+            "verify_aud": False,
+            "verify_iss": False,
+            "verify_iat": False,
+        },
+    )
+    return claims
 
 
 def _read_keys(text: str) -> list[jwt.PyJWK]:
