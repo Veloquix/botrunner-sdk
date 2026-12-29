@@ -51,6 +51,23 @@ conversation.dial_skill("find-agent", "reception")
 
 Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMissed` to try another destination or take a message.
 
+## Starting a call from your own code
+
+Inside a conversation, queue an `OutboundDial` action. When no conversation is open (a reminder at nine, an alert when a job fails), use `OutboundCalls`. It signs in as the application with its client ID and secret, from the application's page in the portal.
+
+```python
+calls = OutboundCalls(
+    account_id=account_id,
+    application_id=application_id,
+    client_id=client_id,
+    client_secret=client_secret,
+)
+
+call = calls.start(to="+12145550100", from_number="+12145550199")
+```
+
+`from_number` must be one of the bot's own voice numbers, and outbound calling must be enabled for the application. `start` returns when the call is ringing out. Your handler then hears `OutboundCallStarted` or `ConnectionMissed` under `call.conversation_id`. If Veloquix doesn't start the call, `start` raises `OutboundCallError` with the reason. Use `astart` in async code. Keep one `OutboundCalls` for the whole server so the application's token is reused.
+
 ## Language models
 
 Queue `LLMChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LLMComplete`.

@@ -69,6 +69,25 @@ func ExampleParseConversation() {
 	// ask-name
 }
 
+// Start a call from your own code when no conversation is open.
+func ExampleOutboundCalls() {
+	calls, err := botrunner.NewOutboundCalls(botrunner.OutboundCallsOptions{
+		AccountID:     os.Getenv("BOTRUNNER_ACCOUNT_ID"),
+		ApplicationID: os.Getenv("BOTRUNNER_APPLICATION_ID"),
+		ClientID:      os.Getenv("BOTRUNNER_CLIENT_ID"),
+		ClientSecret:  os.Getenv("BOTRUNNER_CLIENT_SECRET"),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	call, err := calls.Start(context.Background(), botrunner.OutboundCall{To: "+12145550100", From: "+12145550199"})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(call.ConversationID)
+}
+
 // Route each turn to its own function instead of one long switch.
 func ExampleRouter() {
 	greet := func(_ context.Context, c *botrunner.Conversation) error {

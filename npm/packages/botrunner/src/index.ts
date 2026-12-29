@@ -17,7 +17,7 @@ export {
 } from "./conversation.js";
 export { DateParsing, type DateParseOptions, type DateParseOutput, type DateParseResult } from "./dateParsing.js";
 export type * from "./enums.js";
-export { BotRunnerError } from "./errors.js";
+export { BotRunnerError, OutboundCallError } from "./errors.js";
 export type * from "./events.js";
 export { isAnswer, isEvent, isKnownEvent } from "./events.js";
 export { Languages } from "./languages.js";
@@ -34,6 +34,12 @@ export {
   type SMSChannel,
   type TranscriptLine,
 } from "./models.js";
+export {
+  OutboundCalls,
+  type OutboundCall,
+  type OutboundCallsOptions,
+  type StartedCall,
+} from "./outboundCalls.js";
 export { Placeholder } from "./placeholder.js";
 export {
   Question,

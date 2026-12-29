@@ -52,6 +52,24 @@ conversation.DialSkill("find-agent", "reception");
 
 Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMissed` to try another destination or take a message.
 
+## Starting a call from your own code
+
+Inside a conversation, return an `OutboundDial` action. When no conversation is open (a reminder at nine, an alert when a job fails), use `OutboundCalls`. It signs in as the application with its client ID and secret, from the application's page in the portal.
+
+```csharp
+var calls = new OutboundCalls(new OutboundCallsOptions
+{
+    AccountId = accountId,
+    ApplicationId = applicationId,
+    ClientId = clientId,
+    ClientSecret = clientSecret,
+});
+
+var call = await calls.StartAsync(new OutboundCall { To = "+12145550100", From = "+12145550199" });
+```
+
+`From` must be one of the bot's own voice numbers, and outbound calling must be enabled for the application. `StartAsync` returns when the call is ringing out. Your handler then hears `OutboundCallStarted` or `ConnectionMissed` under `call.ConversationId`. If Veloquix doesn't start the call, `StartAsync` throws `OutboundCallException` with the reason. Keep one `OutboundCalls` for the whole server so the application's token is reused.
+
 ## Language models
 
 Queue `LLMChat` to let a model talk to the caller. Define named outcomes so your handler can decide what to do when it receives `LLMComplete`.

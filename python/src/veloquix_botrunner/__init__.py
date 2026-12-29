@@ -156,6 +156,7 @@ from .models import (
     SMSChannel,
     TranscriptLine,
 )
+from .outbound_calls import OutboundCallError, OutboundCalls, StartedCall
 from .router import BotRouter, Handler
 from .sender import Sender
 from .tags import Tags
@@ -254,7 +255,9 @@ __all__ = [
     "NumericAnswerReceived",
     "NumericInput",
     "OtherInputs",
+    "OutboundCallError",
     "OutboundCallStarted",
+    "OutboundCalls",
     "OutboundDial",
     "OutcomeData",
     "PastConversation",
@@ -284,6 +287,7 @@ __all__ = [
     "Sender",
     "Speaker",
     "Stalled",
+    "StartedCall",
     "StopListener",
     "StringAnswerReceived",
     "StringInput",

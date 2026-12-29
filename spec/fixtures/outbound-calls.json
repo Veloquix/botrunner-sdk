@@ -1,0 +1,67 @@
+{
+  "accountId": "7",
+  "applicationId": "2f0e7a5e-5a0e-4a65-9d1c-0d8f8a1b6c11",
+  "clientId": "crm-client",
+  "clientSecret": "s3cret",
+  "tokenPath": "/connect/token",
+  "tokenForm": {
+    "grant_type": "client_credentials",
+    "client_id": "crm-client",
+    "client_secret": "s3cret"
+  },
+  "path": "/v1/accounts/7/applications/2f0e7a5e-5a0e-4a65-9d1c-0d8f8a1b6c11/outbound/calls",
+  "calls": [
+    {
+      "name": "only the two numbers",
+      "to": "+12145550100",
+      "from": "+12145550199",
+      "body": { "to": "+12145550100", "from": "+12145550199", "timeout": 30, "useAMD": true }
+    },
+    {
+      "name": "everything set",
+      "to": "+12145550100",
+      "from": "+12145550199",
+      "timeoutSeconds": 20,
+      "detectAnsweringMachine": false,
+      "actionName": "Reminder",
+      "body": { "to": "+12145550100", "from": "+12145550199", "timeout": 20, "useAMD": false, "name": "Reminder" }
+    }
+  ],
+  "answers": [
+    {
+      "name": "started",
+      "status": 202,
+      "body": "{\"conversationId\":\"6c1b2f0a-7d3e-4c55-8f0a-1e2d3c4b5a69\",\"connectionId\":\"0b9a8c7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d\"}",
+      "conversationId": "6c1b2f0a-7d3e-4c55-8f0a-1e2d3c4b5a69",
+      "connectionId": "0b9a8c7d-6e5f-4a3b-9c2d-1e0f9a8b7c6d"
+    },
+    {
+      "name": "refused",
+      "status": 400,
+      "body": "+12145550199 is not one of this application's voice numbers.",
+      "errorStatus": 400,
+      "errorContains": "not one of this application's voice numbers"
+    },
+    {
+      "name": "not this application",
+      "status": 403,
+      "body": "The token's application is not the one in the address.",
+      "errorStatus": 403,
+      "errorContains": "403"
+    },
+    {
+      "name": "nobody to place it",
+      "status": 503,
+      "body": "The call could not be started right now. Try again shortly.",
+      "errorStatus": 503,
+      "errorContains": "503"
+    },
+    {
+      "name": "an answer without a conversation",
+      "status": 202,
+      "body": "{}",
+      "errorStatus": 202,
+      "errorContains": "conversation"
+    }
+  ]
+}
