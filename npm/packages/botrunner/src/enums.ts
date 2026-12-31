@@ -56,6 +56,30 @@ export type Answerer = "Unknown" | "Human" | "Machine" | "Unsure" | "NotChecked"
 export type MissedReason = "Unknown" | "NoAnswer" | "Busy" | "Unavailable" | "Cancelled" | "Closed" | "MissingSkill";
 
 /**
+ * How a ConnectCall went.
+ *
+ * - `Unknown`: an outcome this version of the SDK does not know. BotRunner never sends it.
+ * - `Connected`: the caller and whoever answered are talking. Either of them hanging up ends the
+ *   conversation.
+ * - `NoAnswer`: it rang out.
+ * - `Refused`: the call was declined, or the line was busy.
+ * - `Unavailable`: nobody could be rung: no agent holding the skill is reachable, the number is not
+ *   one the account may call, or someone is already being rung or is on the call.
+ * - `Closed`: the skill is outside its opening hours. Nobody was rung.
+ * - `NotFound`: the account has no such skill or location, or the request named nothing to ring.
+ * - `CallerHungUp`: the caller's call ended before anyone was joined to it.
+ */
+export type ConnectCallOutcome =
+  | "Unknown"
+  | "Connected"
+  | "NoAnswer"
+  | "Refused"
+  | "Unavailable"
+  | "Closed"
+  | "NotFound"
+  | "CallerHungUp";
+
+/**
  * Why a callback could not be scheduled.
  *
  * - `NotWaiting`: the conversation is not waiting in a queue, or agents are ringing right now.

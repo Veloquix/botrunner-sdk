@@ -377,6 +377,19 @@ func (c *Conversation) DialSkill(name, skillName string) *Conversation {
 	return c.Add(&DialSkill{Name: name, SkillName: skillName})
 }
 
+// ConnectCallToSkill puts the caller through to whoever answers the named skill's ring, in one
+// request. A single ConnectCallFinished event follows, saying how it went. Add a [ConnectCall]
+// yourself to set a polite hangup or another ring time.
+func (c *Conversation) ConnectCallToSkill(name, skillName string) *Conversation {
+	return c.Add(&ConnectCall{Name: name, SkillName: skillName})
+}
+
+// ConnectCall does the same to one destination: [AgentDestination], [LocationDestination], or a
+// phone number.
+func (c *Conversation) ConnectCall(name, to string) *Conversation {
+	return c.Add(&ConnectCall{Name: name, To: to})
+}
+
 // Connect bridges the caller and the party the bot dialed so they can talk.
 func (c *Conversation) Connect(name string) *Conversation {
 	return c.Add(&Connect{Name: name})

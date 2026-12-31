@@ -47,10 +47,25 @@ http.Handle("/botrunner", bot.Handler(router))
 
 ```go
 c.Say("hold", "Let me get someone for you.")
-c.DialSkill("find-agent", "reception")
+c.ConnectCallToSkill("to-reception", "reception")
 ```
 
-Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMissed` to try another destination or take a message.
+BotRunner rings the skill's agents and locations, plays the caller a ring, and joins whoever answers. One `*botrunner.ConnectCallFinished` event follows, and its `Outcome` says how it went: `ConnectCallConnected`, `ConnectCallNoAnswer`, `ConnectCallRefused`, `ConnectCallUnavailable`, `ConnectCallClosed`, `ConnectCallNotFound` or `ConnectCallCallerHungUp`. No `Ready` arrives while the phone rings, and after `ConnectCallConnected` the next event is `ConversationEnded`, because either side hanging up ends the conversation.
+
+To reach one agent or one of the account's locations, name it instead of a skill. A phone number works the same way.
+
+```go
+c.ConnectCall("to-pat", botrunner.AgentDestination(agentID))
+c.ConnectCall("to-downtown", botrunner.LocationDestination(locationID))
+```
+
+A caller who hangs up while the phone rings stops the ring. To let it ring on and tell whoever answers, pass the words to say. `ConnectCallFinished` then arrives, as `ConnectCallCallerHungUp`, only after they have heard them and been hung up on.
+
+```go
+c.Add(&botrunner.ConnectCall{Name: "to-reception", SkillName: "reception", PoliteHangup: "Sorry, the caller hung up."})
+```
+
+`DialSkill` and `Dial` followed by `Connect` do the same work in three steps, for a bot that wants a queue, a word with the agent before the join, or its own rule for hang-ups. With those, handle `ConnectionMade` to connect the caller to the agent and `ConnectionMissed` to try another destination or take a message, and answer the `Ready` that arrives while the phone is still ringing with no actions.
 
 ## Language models
 

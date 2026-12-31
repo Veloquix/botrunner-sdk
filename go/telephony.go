@@ -180,6 +180,58 @@ func (a *DialSkill) MarshalJSON() ([]byte, error) {
 	})
 }
 
+// ConnectCall puts the caller through to someone in one request. BotRunner rings them, plays the
+// caller a ring while it does, joins the two when someone answers, and sends a single
+// ConnectCallFinished event saying how it went. No Ready, ConnectionMade or ConnectionsJoined
+// event arrives while it runs, and once the two are joined either of them hanging up ends the
+// conversation. Ring a skill by name or id, or one destination with To.
+type ConnectCall struct {
+	Name    string
+	SkillID string
+	// SkillName is the skill to ring, matched without regard to case. Ignored when the id is set.
+	SkillName string
+	// To is one destination, when no skill is named: an agent ([AgentDestination]), one of the
+	// account's locations ([LocationDestination]), or a phone number. An agent sees the caller's
+	// number; a location or a number sees the number the caller dialed.
+	To string
+	// Timeout is how long to ring, in whole seconds; zero means 30 seconds. An agent's app can
+	// take 15 seconds to wake before it rings.
+	Timeout time.Duration
+	// PoliteHangup is what to say to whoever answers after the caller has hung up. Left empty, a
+	// caller hanging up stops the ring. Set, the ring carries on: whoever answers hears this and
+	// is hung up on, and only then does ConnectCallFinished arrive, as [ConnectCallCallerHungUp].
+	PoliteHangup string
+}
+
+// ActionName returns the action's name.
+func (a *ConnectCall) ActionName() string { return a.Name }
+
+func (a *ConnectCall) missing() string { return "" }
+
+// MarshalJSON writes the action as BotRunner expects it.
+func (a *ConnectCall) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Type         string `json:"type"`
+		SkillName    string `json:"skillName,omitempty"`
+		SkillID      string `json:"skillIdentifier"`
+		To           string `json:"to,omitempty"`
+		Timeout      int    `json:"timeout"`
+		PoliteHangup string `json:"politeHangup,omitempty"`
+		Name         string `json:"name,omitempty"`
+	}{
+		Type: "ConnectCall", SkillName: a.SkillName, SkillID: idOrZero(a.SkillID), To: a.To,
+		Timeout: seconds(a.Timeout, 30), PoliteHangup: a.PoliteHangup, Name: a.Name,
+	})
+}
+
+// AgentDestination returns the [ConnectCall] To that rings one agent's app, whatever their
+// presence says.
+func AgentDestination(agentID string) string { return "agent/" + agentID }
+
+// LocationDestination returns the [ConnectCall] To that calls one of the account's locations at
+// its verified number.
+func LocationDestination(locationID string) string { return "location/" + locationID }
+
 // OutboundDial calls the person the bot is already talking to on another channel, such as from
 // a web chat. An OutboundCallStarted or ConnectionMissed event follows. Outbound calling must
 // be enabled for the application.

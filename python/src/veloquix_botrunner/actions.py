@@ -976,6 +976,44 @@ class DialSkill(BotAction):
 
 
 @dataclass(slots=True, kw_only=True)
+class ConnectCall(BotAction):
+    """Puts the caller through to someone in one request.
+
+    BotRunner rings them, plays the caller a ring while it does, joins the two when someone answers, and
+    sends a single ConnectCallFinished event saying how it went. No Ready, ConnectionMade or
+    ConnectionsJoined event arrives while it runs, and once the two are joined either of them hanging up
+    ends the conversation. Ring a skill by name or id, or one destination with ``to``.
+
+    ``skill_name`` is the skill to ring, matched without regard to case and ignored when the id is set.
+    ``to`` is one destination, when no skill is named: an agent (:meth:`agent`), one of the account's
+    locations (:meth:`location`), or a phone number. An agent sees the caller's number; a location or a
+    number sees the number the caller dialed. ``timeout_seconds`` is how long to ring; an agent's app can
+    take 15 seconds to wake before it rings. ``polite_hangup`` is what to say to whoever answers after
+    the caller has hung up. Left as None, a caller hanging up stops the ring. Set, the ring carries on:
+    whoever answers hears this and is hung up on, and only then does ConnectCallFinished arrive, as
+    ``CALLER_HUNG_UP``.
+    """
+
+    _wire_type_: ClassVar[str] = "ConnectCall"
+
+    skill_name: str | None = None
+    skill_id: UUID = wire("skillIdentifier", default=EMPTY_ID)
+    to: str | None = None
+    timeout_seconds: int = wire("timeout", default=30)
+    polite_hangup: str | None = None
+
+    @staticmethod
+    def agent(agent_id: UUID) -> str:
+        """Build the ``to`` that rings one agent's app, whatever their presence says."""
+        return f"agent/{agent_id}"
+
+    @staticmethod
+    def location(location_id: UUID) -> str:
+        """Build the ``to`` that calls one of the account's locations at its verified number."""
+        return f"location/{location_id}"
+
+
+@dataclass(slots=True, kw_only=True)
 class OutboundDial(ConnectionAction):
     """Calls the person the bot is already talking to on another channel, such as from a web chat.
 

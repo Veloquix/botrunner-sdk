@@ -217,6 +217,16 @@ export function actionToWire(action: BotAction): Wire {
         useQueue: action.useQueue ?? false,
         name: action.name,
       };
+    case "ConnectCall":
+      return {
+        type: "ConnectCall",
+        skillName: action.skillName,
+        skillIdentifier: connection(action.skillId),
+        to: action.to,
+        timeout: action.timeoutSeconds ?? 30,
+        politeHangup: action.politeHangup,
+        name: action.name,
+      };
     case "OutboundDial":
       return {
         type: "OutboundDial",

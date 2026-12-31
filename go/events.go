@@ -286,6 +286,14 @@ type ConnectionClosed struct{ EventBase }
 // ConnectionsJoined means the two connections are now bridged and can hear each other.
 type ConnectionsJoined struct{ EventBase }
 
+// ConnectCallFinished says how a ConnectCall went. It is the only event the request produces,
+// and it arrives once BotRunner has nothing left to do for it. ConnectionID is the connection of
+// whoever answered when the outcome is [ConnectCallConnected], and empty otherwise.
+type ConnectCallFinished struct {
+	EventBase
+	Outcome ConnectCallOutcome `json:"outcome"`
+}
+
 // TransferStarted means the caller is on their way to another bot. Nothing more can be said on
 // this call; a ConversationEnded follows.
 type TransferStarted struct {
@@ -519,6 +527,7 @@ var eventTypes = map[string]func() Event{
 	"connectionmade":         func() Event { return new(ConnectionMade) },
 	"connectionclosed":       func() Event { return new(ConnectionClosed) },
 	"connectionsjoined":      func() Event { return new(ConnectionsJoined) },
+	"connectcallfinished":    func() Event { return new(ConnectCallFinished) },
 	"transferstarted":        func() Event { return new(TransferStarted) },
 	"listenertriggered":      func() Event { return new(ListenerTriggered) },
 	"listenerstopped":        func() Event { return new(ListenerStopped) },

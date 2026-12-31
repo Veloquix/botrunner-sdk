@@ -70,6 +70,29 @@ class MissedReason(WireEnum):
     MISSING_SKILL = "MissingSkill"
 
 
+class ConnectCallOutcome(WireEnum):
+    """How a ConnectCall went.
+
+    ``UNKNOWN``: an outcome this version of the SDK does not know; BotRunner never sends it.
+    ``CONNECTED``: the caller and whoever answered are talking, and either of them hanging up ends the
+    conversation. ``NO_ANSWER``: it rang out. ``REFUSED``: the call was declined, or the line was busy.
+    ``UNAVAILABLE``: nobody could be rung: no agent holding the skill is reachable, the number is not one
+    the account may call, or someone is already being rung or is on the call. ``CLOSED``: the skill is
+    outside its opening hours, so nobody was rung. ``NOT_FOUND``: the account has no such skill or
+    location, or the request named nothing to ring. ``CALLER_HUNG_UP``: the caller's call ended before
+    anyone was joined to it.
+    """
+
+    UNKNOWN = "Unknown"
+    CONNECTED = "Connected"
+    NO_ANSWER = "NoAnswer"
+    REFUSED = "Refused"
+    UNAVAILABLE = "Unavailable"
+    CLOSED = "Closed"
+    NOT_FOUND = "NotFound"
+    CALLER_HUNG_UP = "CallerHungUp"
+
+
 class QueueCallbackRefusal(WireEnum):
     """Why a callback could not be scheduled.
 
@@ -437,6 +460,20 @@ class ConnectionsJoined(BotEvent):
 
 
 @dataclass(slots=True, kw_only=True)
+class ConnectCallFinished(BotEvent):
+    """How a ConnectCall went.
+
+    It is the only event the request produces, and it arrives once BotRunner has nothing left to do for
+    it. ``connection_id`` is the connection of whoever answered when the outcome is ``CONNECTED``, and
+    empty otherwise.
+    """
+
+    __match_args__ = ("outcome",)
+
+    outcome: ConnectCallOutcome = ConnectCallOutcome.UNKNOWN
+
+
+@dataclass(slots=True, kw_only=True)
 class TransferStarted(BotEvent):
     """The caller is on their way to another bot.
 
@@ -702,6 +739,7 @@ _EVENT_TYPES: dict[str, type[BotEvent]] = {
         "ConnectionMade": ConnectionMade,
         "ConnectionClosed": ConnectionClosed,
         "ConnectionsJoined": ConnectionsJoined,
+        "ConnectCallFinished": ConnectCallFinished,
         "TransferStarted": TransferStarted,
         "ListenerTriggered": ListenerTriggered,
         "ListenerStopped": ListenerStopped,

@@ -8,8 +8,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
  * comes back as the conversation's last action so you know where the conversation is.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
-public abstract sealed class BotAction permits ConnectionAction, SendSMS, DialConnection, DialSkill, Connect,
-        TransferToBot, EnterQueue, LeaveQueue, RequestCallback {
+public abstract sealed class BotAction permits ConnectionAction, SendSMS, DialConnection, DialSkill, ConnectCall,
+        Connect, TransferToBot, EnterQueue, LeaveQueue, RequestCallback {
     @JsonProperty("name")
     private final String name;
 

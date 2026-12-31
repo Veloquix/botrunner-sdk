@@ -699,6 +699,48 @@ export interface DialSkill extends ActionBase {
 }
 
 /**
+ * Puts the caller through to someone in one request. BotRunner rings them, plays the caller a ring
+ * while it does, joins the two when someone answers, and sends a single ConnectCallFinished event
+ * saying how it went. No Ready, ConnectionMade or ConnectionsJoined event arrives while it runs, and
+ * once the two are joined either of them hanging up ends the conversation. Ring a skill by name or
+ * id, or one destination with `to`.
+ */
+export interface ConnectCall extends ActionBase {
+  type: "ConnectCall";
+  /** The skill's id. */
+  skillId?: string | undefined;
+  /** The skill to ring, matched without regard to case. Ignored when the id is set. */
+  skillName?: string | undefined;
+  /**
+   * One destination, when no skill is named: an agent (`ConnectCall.agent`), one of the account's
+   * locations (`ConnectCall.location`), or a phone number. An agent sees the caller's number; a
+   * location or a number sees the number the caller dialed.
+   */
+  to?: string | undefined;
+  /** How long to ring. An agent's app can take 15 seconds to wake before it rings. Defaults to 30. */
+  timeoutSeconds?: number | undefined;
+  /**
+   * What to say to whoever answers after the caller has hung up. Left unset, a caller hanging up
+   * stops the ring. Set, the ring carries on: whoever answers hears this and is hung up on, and
+   * only then does ConnectCallFinished arrive, as `CallerHungUp`.
+   */
+  politeHangup?: string | undefined;
+}
+
+/** Builds the `to` of a {@link ConnectCall} that rings one agent or one location. */
+export const ConnectCall = {
+  /** The `to` that rings one agent's app, whatever their presence says. */
+  agent(agentId: string): string {
+    return `agent/${agentId}`;
+  },
+
+  /** The `to` that calls one of the account's locations at its verified number. */
+  location(locationId: string): string {
+    return `location/${locationId}`;
+  },
+} as const;
+
+/**
  * Calls the person the bot is already talking to on another channel, such as from a web chat. An
  * OutboundCallStarted or ConnectionMissed event follows. Outbound calling must be enabled for the
  * application.
@@ -858,6 +900,7 @@ export type BotAction =
   | StopListener
   | DialConnection
   | DialSkill
+  | ConnectCall
   | OutboundDial
   | Connect
   | CloseConnection

@@ -13,6 +13,7 @@ from veloquix_botrunner import (
     BotRunnerError,
     ChannelType,
     CloseStrategy,
+    ConnectCallOutcome,
     ConnectionAction,
     ConversationStrategy,
     Documentation,
@@ -131,4 +132,16 @@ def test_enums_use_botrunner_names() -> None:
     assert ChannelType("sms") is ChannelType.SMS
     assert ChannelType("nonsense") is ChannelType.UNKNOWN
     assert MissedReason("noanswer") is MissedReason.NO_ANSWER
+    assert [to_wire(outcome) for outcome in ConnectCallOutcome] == [
+        "Unknown",
+        "Connected",
+        "NoAnswer",
+        "Refused",
+        "Unavailable",
+        "Closed",
+        "NotFound",
+        "CallerHungUp",
+    ]
+    assert ConnectCallOutcome("callerhungup") is ConnectCallOutcome.CALLER_HUNG_UP
+    assert ConnectCallOutcome("nonsense") is ConnectCallOutcome.UNKNOWN
     assert InputMode("dtmfallowed") is InputMode.KEYPAD

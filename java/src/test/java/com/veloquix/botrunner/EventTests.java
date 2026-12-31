@@ -3,6 +3,7 @@ package com.veloquix.botrunner;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -11,6 +12,8 @@ import com.veloquix.botrunner.events.Answerer;
 import com.veloquix.botrunner.events.BotEvent;
 import com.veloquix.botrunner.events.CallReceived;
 import com.veloquix.botrunner.events.ChannelClosed;
+import com.veloquix.botrunner.events.ConnectCallFinished;
+import com.veloquix.botrunner.events.ConnectCallOutcome;
 import com.veloquix.botrunner.events.ConnectionMade;
 import com.veloquix.botrunner.events.ConnectionMissed;
 import com.veloquix.botrunner.events.ConversationEnded;
@@ -68,7 +71,7 @@ class EventTests {
 
     @Test
     void everyKnownEventIsRecognized() {
-        assertEquals(48, EVENTS.size());
+        assertEquals(49, EVENTS.size());
         assertEquals(1, EVENTS.stream().filter(UnknownEvent.class::isInstance).count());
         assertTrue(EVENTS.stream().allMatch(event -> event.type() != null && !event.type().isEmpty()));
     }
@@ -141,6 +144,8 @@ class EventTests {
         assertEquals(30, single(Stalled.class).maxIdleSeconds());
         assertEquals(MissedReason.CLOSED, single(ConnectionMissed.class).reason());
         assertEquals(Answerer.NOT_CHECKED, single(ConnectionMade.class).answerer());
+        assertEquals(ConnectCallOutcome.CONNECTED, single(ConnectCallFinished.class).outcome());
+        assertEquals(UUID.fromString("00000000-0000-0000-0000-000000000003"), single(ConnectCallFinished.class).connectionId());
         assertEquals("supervisor", single(ListenerTriggered.class).keyword());
         assertEquals("hello", single(UtteranceTranslated.class).translation());
         assertEquals(23, single(MessageRecorded.class).seconds());
@@ -197,6 +202,14 @@ class EventTests {
         BotEvent missed = Json.WIRE.readValue("{\"type\":\"ConnectionMissed\",\"reason\":\"SolarFlare\"}", BotEvent.class);
 
         assertEquals(MissedReason.UNKNOWN, assertInstanceOf(ConnectionMissed.class, missed).reason());
+    }
+
+    @Test
+    void aConnectCallOutcomeThisSdkDoesNotKnowIsNeverReadAsConnected() throws JsonProcessingException {
+        BotEvent finished = Json.WIRE.readValue("{\"type\":\"ConnectCallFinished\",\"outcome\":\"SolarFlare\"}", BotEvent.class);
+
+        assertEquals(ConnectCallOutcome.UNKNOWN, assertInstanceOf(ConnectCallFinished.class, finished).outcome());
+        assertNull(finished.connectionId());
     }
 
     @Test

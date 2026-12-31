@@ -199,6 +199,12 @@ func TestScenarioReadyEveryAction(t *testing.T) {
 		SkipAnsweringMachineDetection: true,
 	})
 	c.Add(&botrunner.DialSkill{Name: "dial-skill", SkillName: "reception", Timeout: 25 * time.Second, UseQueue: true})
+	c.ConnectCallToSkill("connect-call", "sales")
+	c.Add(&botrunner.ConnectCall{
+		Name: "connect-call-agent", To: botrunner.AgentDestination("00000000-0000-0000-0000-000000000080"),
+		PoliteHangup: "Sorry, the caller hung up.", Timeout: 20 * time.Second,
+	})
+	c.ConnectCall("connect-call-location", botrunner.LocationDestination("00000000-0000-0000-0000-000000000081"))
 	c.Add(&botrunner.OutboundDial{Name: "call-out", To: "+15551230001", From: "+15559870000", Timeout: 15 * time.Second})
 	c.Add(&botrunner.Connect{Name: "connect", OnHangup: botrunner.CloseKeepAliveForUser})
 	c.ConnectWithTranslation("connect-translated", "es-MX")
@@ -261,7 +267,8 @@ func TestShortcutsUseTheDefaults(t *testing.T) {
 	shortcuts := conversation(t, "requests/ready.json", nil)
 	shortcuts.Say("a", "Hello.").PlayAudio("b", audio).SendSMS("c", "Hi").Analyze("d", "text", "Why?").
 		Listen("e", "agent").Dial("f", "+15554440002").DialSkill("g", "reception").Connect("h").
-		EnterQueue("i", queue).RequestCallback("j").TransferToBot("k", queue, "why").RecordMessage("l").End("m")
+		EnterQueue("i", queue).RequestCallback("j").TransferToBot("k", queue, "why").RecordMessage("l").
+		ConnectCallToSkill("o", "sales").ConnectCall("p", botrunner.AgentDestination(queue)).End("m")
 	shortcuts.Ask("n", "Well?").ShowYesNoButtons()
 
 	literals := conversation(t, "requests/ready.json", nil)
@@ -282,6 +289,8 @@ func TestShortcutsUseTheDefaults(t *testing.T) {
 	literals.Add(&botrunner.RequestCallback{Name: "j"})
 	literals.Add(&botrunner.TransferToBot{Name: "k", ApplicationID: queue, Reason: "why", Timeout: 20 * time.Second})
 	literals.Add(&botrunner.RecordMessage{Name: "l", MaxDuration: 2 * time.Minute, LanguageCode: "en-US"})
+	literals.Add(&botrunner.ConnectCall{Name: "o", SkillName: "sales", Timeout: 30 * time.Second})
+	literals.Add(&botrunner.ConnectCall{Name: "p", To: "agent/" + queue, Timeout: 30 * time.Second})
 	literals.Add(&botrunner.EndConversation{Name: "m"})
 	question := &botrunner.AskQuestion{Message: "Well?"}
 	question.Name = "n"

@@ -11,6 +11,7 @@ import type {
 import {
   answerers,
   channelTypes,
+  connectCallOutcomes,
   invalidReasons,
   missedReasons,
   queueCallbackRefusals,
@@ -216,6 +217,8 @@ function parseKnownEvent(type: EventType, base: Omit<EventBase, "type">, r: Read
       });
     case "ConnectionMissed":
       return { ...base, type, reason: r.enum("reason", missedReasons) };
+    case "ConnectCallFinished":
+      return { ...base, type, outcome: r.enum("outcome", connectCallOutcomes) };
     case "TransferStarted":
       return { ...base, type, applicationId: r.id("applicationId"), bridged: r.boolean("bridged") };
     case "ListenerTriggered":
@@ -360,6 +363,7 @@ const knownTypes: Record<EventType, true> = {
   ConnectionMade: true,
   ConnectionClosed: true,
   ConnectionsJoined: true,
+  ConnectCallFinished: true,
   TransferStarted: true,
   ListenerTriggered: true,
   ListenerStopped: true,

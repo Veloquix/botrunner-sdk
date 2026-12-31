@@ -12,7 +12,7 @@ public sealed interface BotEvent permits Answer,
         Ready, Stalled, NoAudioDetected, SystemFailure, ChannelClosed, ConversationEnded,
         ConversationAbandoned, ConversationResumed, UserDisconnected, UserReconnected,
         MessageRecorded, ConnectionMissed, ConnectionMade, ConnectionClosed, ConnectionsJoined,
-        TransferStarted, ListenerTriggered, ListenerStopped, UtteranceTranslated,
+        ConnectCallFinished, TransferStarted, ListenerTriggered, ListenerStopped, UtteranceTranslated,
         TranslationStopped, QueueEntered, QueueUpdate, QueueCallbackScheduled,
         QueueCallbackRefused, QueueCallbackAnswered, QueueConnected, QueueLeft, LLMComplete,
         LLMToolCalls, NLPAnalysisComplete, UnknownEvent {

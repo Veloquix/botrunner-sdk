@@ -23,10 +23,10 @@ function unknownEvents(): UnknownEvent[] {
 }
 
 test("every known event is recognized", () => {
-  expect(events).toHaveLength(48);
+  expect(events).toHaveLength(49);
   expect(unknownEvents()).toHaveLength(1);
   expect(events.every((event) => event.type !== ("" as string))).toBe(true);
-  expect(events.filter(isKnownEvent)).toHaveLength(47);
+  expect(events.filter(isKnownEvent)).toHaveLength(48);
   expect(events.filter(isAnswer)).toHaveLength(9);
 });
 
@@ -73,6 +73,8 @@ test("conversation events carry their details", () => {
   expect(single("Stalled").maxIdleSeconds).toBe(30);
   expect(single("ConnectionMissed").reason).toBe("Closed");
   expect(single("ConnectionMade").answerer).toBe("NotChecked");
+  expect(single("ConnectCallFinished").outcome).toBe("Connected");
+  expect(single("ConnectCallFinished").connectionId).toBe("00000000-0000-0000-0000-000000000003");
   expect(single("ListenerTriggered").keyword).toBe("supervisor");
   expect(single("UtteranceTranslated").translation).toBe("hello");
   expect(single("MessageRecorded").seconds).toBe(23);
@@ -126,6 +128,13 @@ test("unknown enum values do not break parsing", () => {
   const missed: BotEvent = parseEvent({ type: "ConnectionMissed", reason: "SolarFlare" });
 
   expect(missed.type === "ConnectionMissed" && missed.reason).toBe("Unknown");
+});
+
+test("a connect call outcome this SDK does not know is never read as connected", () => {
+  const finished: BotEvent = parseEvent({ type: "ConnectCallFinished", outcome: "SolarFlare" });
+
+  expect(finished.type === "ConnectCallFinished" && finished.outcome).toBe("Unknown");
+  expect(finished.connectionId).toBe("00000000-0000-0000-0000-000000000000");
 });
 
 test("the type is found wherever it is and however it is cased", () => {

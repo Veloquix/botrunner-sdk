@@ -31,6 +31,30 @@ public enum MissedReason
     MissingSkill
 }
 
+/// <summary>How a ConnectCall went.</summary>
+public enum ConnectCallOutcome
+{
+    /// <summary>An outcome this version of the SDK does not know. BotRunner never sends it.</summary>
+    Unknown,
+    /// <summary>The caller and whoever answered are talking. Either of them hanging up ends the conversation.</summary>
+    Connected,
+    /// <summary>It rang out.</summary>
+    NoAnswer,
+    /// <summary>The call was declined, or the line was busy.</summary>
+    Refused,
+    /// <summary>
+    /// Nobody could be rung: no agent holding the skill is reachable, the number is not one the
+    /// account may call, or someone is already being rung or is on the call.
+    /// </summary>
+    Unavailable,
+    /// <summary>The skill is outside its opening hours. Nobody was rung.</summary>
+    Closed,
+    /// <summary>The account has no such skill or location, or the request named nothing to ring.</summary>
+    NotFound,
+    /// <summary>The caller's call ended before anyone was joined to it.</summary>
+    CallerHungUp
+}
+
 /// <summary>A phone call arrived. Usually the first event of a conversation.</summary>
 public sealed class CallReceived : BotEvent
 {
@@ -174,6 +198,16 @@ public sealed class ConnectionClosed : BotEvent;
 
 /// <summary>The two connections are now bridged and can hear each other.</summary>
 public sealed class ConnectionsJoined : BotEvent;
+
+/// <summary>
+/// How a ConnectCall went. It is the only event the request produces, and it arrives once BotRunner
+/// has nothing left to do for it. <see cref="BotEvent.ConnectionId"/> is the connection of whoever
+/// answered when the outcome is Connected, and empty otherwise.
+/// </summary>
+public sealed class ConnectCallFinished : BotEvent
+{
+    public ConnectCallOutcome Outcome { get; set; }
+}
 
 /// <summary>
 /// The caller is on their way to another bot. Nothing more can be said on this call; a

@@ -18,7 +18,7 @@ public class EventTests
     {
         var unknown = Events.OfType<UnknownEvent>().ToList();
 
-        Assert.Equal(48, Events.Length);
+        Assert.Equal(49, Events.Length);
         Assert.Single(unknown);
         Assert.All(Events, e => Assert.False(string.IsNullOrEmpty(e.Type)));
     }
@@ -71,6 +71,8 @@ public class EventTests
         Assert.Equal(30, Single<Stalled>().MaxIdleSeconds);
         Assert.Equal(MissedReason.Closed, Single<ConnectionMissed>().Reason);
         Assert.Equal(Answerer.NotChecked, Single<ConnectionMade>().Answerer);
+        Assert.Equal(ConnectCallOutcome.Connected, Single<ConnectCallFinished>().Outcome);
+        Assert.Equal(Guid.Parse("00000000-0000-0000-0000-000000000003"), Single<ConnectCallFinished>().ConnectionId);
         Assert.Equal("supervisor", Single<ListenerTriggered>().Keyword);
         Assert.Equal("hello", Single<UtteranceTranslated>().Translation);
         Assert.Equal(23, Single<MessageRecorded>().Seconds);
@@ -130,5 +132,14 @@ public class EventTests
         var missed = JsonSerializer.Deserialize<BotEvent>("{\"type\":\"ConnectionMissed\",\"reason\":\"SolarFlare\"}", Json.Wire);
 
         Assert.Equal(MissedReason.Unknown, Assert.IsType<ConnectionMissed>(missed).Reason);
+    }
+
+    [Fact]
+    public void AConnectCallOutcomeThisSDKDoesNotKnowIsNeverReadAsConnected()
+    {
+        var finished = JsonSerializer.Deserialize<BotEvent>("{\"type\":\"ConnectCallFinished\",\"outcome\":\"SolarFlare\"}", Json.Wire);
+
+        Assert.Equal(ConnectCallOutcome.Unknown, Assert.IsType<ConnectCallFinished>(finished).Outcome);
+        Assert.Equal(Guid.Empty, finished.ConnectionId);
     }
 }

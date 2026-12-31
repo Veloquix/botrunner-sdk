@@ -11,6 +11,7 @@ import com.veloquix.botrunner.actions.Choice;
 import com.veloquix.botrunner.actions.ClearAudio;
 import com.veloquix.botrunner.actions.CloseChannel;
 import com.veloquix.botrunner.actions.CloseConnection;
+import com.veloquix.botrunner.actions.ConnectCall;
 import com.veloquix.botrunner.actions.DocumentSearch;
 import com.veloquix.botrunner.actions.DocumentationFile;
 import com.veloquix.botrunner.actions.ExpectedOutcome;
@@ -187,6 +188,12 @@ class ScenarioTests {
         conversation.dial("dial", "+15554440002").timeout(Duration.ofSeconds(20)).presentCallerNumber(true)
                 .detectAnsweringMachine(false);
         conversation.dialSkill("dial-skill", "reception").timeout(Duration.ofSeconds(25)).useQueue(true);
+        conversation.connectCallToSkill("connect-call", "sales");
+        conversation.connectCall("connect-call-agent", ConnectCall.agent(UUID.fromString("00000000-0000-0000-0000-000000000080")))
+                .politeHangup("Sorry, the caller hung up.")
+                .timeout(Duration.ofSeconds(20));
+        conversation.connectCall("connect-call-location",
+                ConnectCall.location(UUID.fromString("00000000-0000-0000-0000-000000000081")));
         conversation.add(new OutboundDial("call-out", "+15551230001").from("+15559870000").timeout(Duration.ofSeconds(15)));
         conversation.connect("connect").onHangup(CloseStrategy.KEEP_ALIVE_FOR_USER);
         conversation.connectWithTranslation("connect-translated", "es-MX");

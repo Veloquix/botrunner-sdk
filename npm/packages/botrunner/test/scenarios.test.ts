@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Conversation, ExpectedOutcome, Placeholder } from "../src/index.js";
+import { ConnectCall, Conversation, ExpectedOutcome, Placeholder } from "../src/index.js";
 import { expectMatches, read } from "./fixtures.js";
 
 // The same three scenarios are implemented in every language's SDK and must produce the same response
@@ -190,6 +190,12 @@ test("ready: every action", () => {
   conversation.stopListening("stop-listening", { listenerName: "listen" });
   conversation.dial("dial", "+15554440002", { timeoutSeconds: 20, presentCallerNumber: true, detectAnsweringMachine: false });
   conversation.dialSkill("dial-skill", "reception", { timeoutSeconds: 25, useQueue: true });
+  conversation.connectCallToSkill("connect-call", "sales");
+  conversation.connectCall("connect-call-agent", ConnectCall.agent("00000000-0000-0000-0000-000000000080"), {
+    politeHangup: "Sorry, the caller hung up.",
+    timeoutSeconds: 20,
+  });
+  conversation.connectCall("connect-call-location", ConnectCall.location("00000000-0000-0000-0000-000000000081"));
   conversation.add({ type: "OutboundDial", name: "call-out", to: "+15551230001", from: "+15559870000", timeoutSeconds: 15 });
   conversation.connect("connect", { onHangup: "KeepAliveForUser" });
   conversation.connectWithTranslation("connect-translated", "es-MX");

@@ -1,6 +1,7 @@
 import type {
   Answerer,
   ChannelType,
+  ConnectCallOutcome,
   InvalidReason,
   MissedReason,
   QueueCallbackRefusal,
@@ -32,6 +33,16 @@ export const missedReasons = [
   "Closed",
   "MissingSkill",
 ] as const satisfies readonly MissedReason[];
+export const connectCallOutcomes = [
+  "Unknown",
+  "Connected",
+  "NoAnswer",
+  "Refused",
+  "Unavailable",
+  "Closed",
+  "NotFound",
+  "CallerHungUp",
+] as const satisfies readonly ConnectCallOutcome[];
 export const queueCallbackRefusals = [
   "Unknown",
   "NotWaiting",

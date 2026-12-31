@@ -300,6 +300,22 @@ public sealed class Conversation
     public Conversation DialSkill(string name, string skillName, int timeoutSeconds = 30, bool useQueue = false)
         => Add(new DialSkill { Name = name, SkillName = skillName, TimeoutSeconds = timeoutSeconds, UseQueue = useQueue });
 
+    /// <summary>
+    /// Puts the caller through to whoever answers the named skill's ring, in one request. A single
+    /// ConnectCallFinished event follows, saying how it went.
+    /// </summary>
+    /// <param name="politeHangup">Said to whoever answers once the caller has hung up; left unset, the ring stops instead.</param>
+    public Conversation ConnectCallToSkill(string name, string skillName, string politeHangup = null, int timeoutSeconds = 30)
+        => Add(new ConnectCall { Name = name, SkillName = skillName, PoliteHangup = politeHangup, TimeoutSeconds = timeoutSeconds });
+
+    /// <summary>
+    /// The same to one destination: <see cref="Actions.ConnectCall.Agent"/>,
+    /// <see cref="Actions.ConnectCall.Location"/>, or a phone number.
+    /// </summary>
+    /// <param name="politeHangup">Said to whoever answers once the caller has hung up; left unset, the ring stops instead.</param>
+    public Conversation ConnectCall(string name, string to, string politeHangup = null, int timeoutSeconds = 30)
+        => Add(new ConnectCall { Name = name, To = to, PoliteHangup = politeHangup, TimeoutSeconds = timeoutSeconds });
+
     /// <summary>Bridges the caller and the party the bot dialed so they can talk.</summary>
     public Conversation Connect(string name, CloseStrategy onHangup = CloseStrategy.EndOnHangup)
         => Add(new Connect { Name = name, OnHangup = onHangup });

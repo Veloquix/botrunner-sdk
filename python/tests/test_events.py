@@ -11,6 +11,8 @@ from veloquix_botrunner import (
     CallReceived,
     ChannelClosed,
     ChannelType,
+    ConnectCallFinished,
+    ConnectCallOutcome,
     ConnectionMade,
     ConnectionMissed,
     ConversationEnded,
@@ -44,6 +46,7 @@ from veloquix_botrunner import (
     YesNoAnswerReceived,
 )
 from veloquix_botrunner import events as events_module
+from veloquix_botrunner._wire import EMPTY_ID
 from veloquix_botrunner.events import parse_event
 
 from . import fixtures
@@ -60,7 +63,7 @@ def single(kind: type[E]) -> E:
 def test_every_known_event_is_recognized() -> None:
     unknown = [event for event in EVENTS if isinstance(event, UnknownEvent)]
 
-    assert len(EVENTS) == 48
+    assert len(EVENTS) == 49
     assert len(unknown) == 1
     assert all(event.type for event in EVENTS)
 
@@ -122,6 +125,8 @@ def test_conversation_events_carry_their_details() -> None:
     assert single(Stalled).max_idle_seconds == 30
     assert single(ConnectionMissed).reason == MissedReason.CLOSED
     assert single(ConnectionMade).answerer == Answerer.NOT_CHECKED
+    assert single(ConnectCallFinished).outcome == ConnectCallOutcome.CONNECTED
+    assert single(ConnectCallFinished).connection_id == UUID("00000000-0000-0000-0000-000000000003")
     assert single(ListenerTriggered).keyword == "supervisor"
     assert single(UtteranceTranslated).translation == "hello"
     assert single(MessageRecorded).seconds == 23
@@ -177,6 +182,14 @@ def test_unknown_enum_values_do_not_break_parsing() -> None:
 
     assert isinstance(missed, ConnectionMissed)
     assert missed.reason == MissedReason.UNKNOWN
+
+
+def test_a_connect_call_outcome_this_sdk_does_not_know_is_never_read_as_connected() -> None:
+    finished = parse_event({"type": "ConnectCallFinished", "outcome": "SolarFlare"})
+
+    assert isinstance(finished, ConnectCallFinished)
+    assert finished.outcome == ConnectCallOutcome.UNKNOWN
+    assert finished.connection_id == EMPTY_ID
 
 
 def test_type_is_found_anywhere_and_without_regard_to_case() -> None:

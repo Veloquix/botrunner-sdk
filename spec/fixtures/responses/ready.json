@@ -289,6 +289,28 @@
       "name": "dial-skill"
     },
     {
+      "type": "ConnectCall",
+      "skillName": "sales",
+      "skillIdentifier": "00000000-0000-0000-0000-000000000000",
+      "timeout": 30,
+      "name": "connect-call"
+    },
+    {
+      "type": "ConnectCall",
+      "skillIdentifier": "00000000-0000-0000-0000-000000000000",
+      "to": "agent/00000000-0000-0000-0000-000000000080",
+      "timeout": 20,
+      "politeHangup": "Sorry, the caller hung up.",
+      "name": "connect-call-agent"
+    },
+    {
+      "type": "ConnectCall",
+      "skillIdentifier": "00000000-0000-0000-0000-000000000000",
+      "to": "location/00000000-0000-0000-0000-000000000081",
+      "timeout": 30,
+      "name": "connect-call-location"
+    },
+    {
       "type": "OutboundDial",
       "to": "+15551230001",
       "from": "+15559870000",

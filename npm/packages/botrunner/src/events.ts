@@ -1,6 +1,7 @@
 import type {
   Answerer,
   ChannelType,
+  ConnectCallOutcome,
   InvalidReason,
   MissedReason,
   QueueCallbackRefusal,
@@ -296,6 +297,17 @@ export interface ConnectionsJoined extends EventBase {
 }
 
 /**
+ * How a ConnectCall went. It is the only event the request produces, and it arrives once BotRunner
+ * has nothing left to do for it. `connectionId` is the connection of whoever answered when the
+ * outcome is `Connected`, and the all-zero id otherwise.
+ */
+export interface ConnectCallFinished extends EventBase {
+  type: "ConnectCallFinished";
+  /** How it went. */
+  outcome: ConnectCallOutcome;
+}
+
+/**
  * The caller is on their way to another bot. Nothing more can be said on this call; a
  * ConversationEnded event follows.
  */
@@ -566,6 +578,7 @@ export type KnownEvent =
   | ConnectionMade
   | ConnectionClosed
   | ConnectionsJoined
+  | ConnectCallFinished
   | TransferStarted
   | ListenerTriggered
   | ListenerStopped

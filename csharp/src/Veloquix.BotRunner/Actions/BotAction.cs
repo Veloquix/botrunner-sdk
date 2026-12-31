@@ -27,6 +27,7 @@ namespace Veloquix.BotRunner.Actions;
 [JsonDerivedType(typeof(StopListener), "StopListener")]
 [JsonDerivedType(typeof(DialConnection), "DialConnection")]
 [JsonDerivedType(typeof(DialSkill), "DialSkill")]
+[JsonDerivedType(typeof(ConnectCall), "ConnectCall")]
 [JsonDerivedType(typeof(OutboundDial), "OutboundDial")]
 [JsonDerivedType(typeof(Connect), "Connect")]
 [JsonDerivedType(typeof(CloseConnection), "CloseConnection")]

@@ -22,6 +22,7 @@ from .actions import (
     BackgroundListener,
     BotAction,
     Connect,
+    ConnectCall,
     DialConnection,
     DialSkill,
     EndConversation,
@@ -532,6 +533,36 @@ class Conversation:
         """Ring every available agent holding the named skill and take the first to answer."""
         return self.add(
             DialSkill(name=name, skill_name=skill_name, timeout_seconds=timeout_seconds, use_queue=use_queue)
+        )
+
+    def connect_call_to_skill(
+        self, name: str, skill_name: str, *, polite_hangup: str | None = None, timeout_seconds: int = 30
+    ) -> Self:
+        """Put the caller through to whoever answers the named skill's ring, in one request.
+
+        A single ConnectCallFinished event follows, saying how it went. ``polite_hangup`` is said to
+        whoever answers once the caller has hung up; left as None, the ring stops instead.
+        """
+        return self.add(
+            ConnectCall(
+                name=name,
+                skill_name=skill_name,
+                polite_hangup=polite_hangup,
+                timeout_seconds=timeout_seconds,
+            )
+        )
+
+    def connect_call(
+        self, name: str, to: str, *, polite_hangup: str | None = None, timeout_seconds: int = 30
+    ) -> Self:
+        """Put the caller through to one destination, in one request.
+
+        ``to`` is ``ConnectCall.agent(...)``, ``ConnectCall.location(...)``, or a phone number. A single
+        ConnectCallFinished event follows, saying how it went. ``polite_hangup`` is said to whoever
+        answers once the caller has hung up; left as None, the ring stops instead.
+        """
+        return self.add(
+            ConnectCall(name=name, to=to, polite_hangup=polite_hangup, timeout_seconds=timeout_seconds)
         )
 
     def connect(self, name: str, *, on_hangup: CloseStrategy = CloseStrategy.END_ON_HANGUP) -> Self:

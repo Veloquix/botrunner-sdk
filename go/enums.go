@@ -188,6 +188,42 @@ func (r *MissedReason) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// ConnectCallOutcome is how a ConnectCall went. The zero value is [ConnectCallUnknown].
+type ConnectCallOutcome string
+
+// The ways a ConnectCall can go.
+const (
+	// ConnectCallUnknown is an outcome this version of the SDK does not know. BotRunner never
+	// sends it.
+	ConnectCallUnknown ConnectCallOutcome = ""
+	// ConnectCallConnected means the caller and whoever answered are talking. Either of them
+	// hanging up ends the conversation.
+	ConnectCallConnected ConnectCallOutcome = "Connected"
+	// ConnectCallNoAnswer means it rang out.
+	ConnectCallNoAnswer ConnectCallOutcome = "NoAnswer"
+	// ConnectCallRefused means the call was declined, or the line was busy.
+	ConnectCallRefused ConnectCallOutcome = "Refused"
+	// ConnectCallUnavailable means nobody could be rung: no agent holding the skill is
+	// reachable, the number is not one the account may call, or someone is already being rung or
+	// is on the call.
+	ConnectCallUnavailable ConnectCallOutcome = "Unavailable"
+	// ConnectCallClosed means the skill is outside its opening hours. Nobody was rung.
+	ConnectCallClosed ConnectCallOutcome = "Closed"
+	// ConnectCallNotFound means the account has no such skill or location, or the request named
+	// nothing to ring.
+	ConnectCallNotFound ConnectCallOutcome = "NotFound"
+	// ConnectCallCallerHungUp means the caller's call ended before anyone was joined to it.
+	ConnectCallCallerHungUp ConnectCallOutcome = "CallerHungUp"
+)
+
+// UnmarshalJSON reads the outcome without regard to case; an unknown name becomes
+// [ConnectCallUnknown], never [ConnectCallConnected].
+func (o *ConnectCallOutcome) UnmarshalJSON(data []byte) error {
+	*o = decodeEnum(data, ConnectCallConnected, ConnectCallNoAnswer, ConnectCallRefused, ConnectCallUnavailable,
+		ConnectCallClosed, ConnectCallNotFound, ConnectCallCallerHungUp)
+	return nil
+}
+
 // QueueCallbackRefusal is why a callback could not be scheduled. The zero value is
 // [RefusalUnknown].
 type QueueCallbackRefusal string

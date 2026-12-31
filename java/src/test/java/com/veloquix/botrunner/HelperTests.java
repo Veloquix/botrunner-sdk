@@ -18,6 +18,7 @@ import com.veloquix.botrunner.actions.OutcomeData;
 import com.veloquix.botrunner.actions.Prompt;
 import com.veloquix.botrunner.actions.Tool;
 import com.veloquix.botrunner.actions.Trigger;
+import com.veloquix.botrunner.events.ConnectCallOutcome;
 import com.veloquix.botrunner.events.MissedReason;
 import com.veloquix.botrunner.internal.Json;
 import com.veloquix.botrunner.internal.SecretCipher;
@@ -192,5 +193,8 @@ class HelperTests {
         assertEquals(ChannelType.UNKNOWN, Json.WIRE.readValue("99", ChannelType.class));
         assertEquals(Speaker.LLM, Json.WIRE.readValue("\"llm\"", Speaker.class));
         assertEquals(MissedReason.MISSING_SKILL, Json.WIRE.readValue("\"MissingSkill\"", MissedReason.class));
+        assertEquals("\"CallerHungUp\"", Json.WIRE.writeValueAsString(ConnectCallOutcome.CALLER_HUNG_UP));
+        assertEquals(ConnectCallOutcome.CALLER_HUNG_UP, Json.WIRE.readValue("\"CallerHungUp\"", ConnectCallOutcome.class));
+        assertEquals(ConnectCallOutcome.UNKNOWN, Json.WIRE.readValue("\"SolarFlare\"", ConnectCallOutcome.class));
     }
 }

@@ -48,7 +48,7 @@ func single[E botrunner.Event](t *testing.T) E {
 func TestEveryKnownEventIsRecognized(t *testing.T) {
 	all := events(t)
 
-	equal(t, 48, len(all))
+	equal(t, 49, len(all))
 	equal(t, 1, len(every[*botrunner.UnknownEvent](t)))
 	equal(t, 9, len(every[botrunner.Answer](t)))
 
@@ -59,7 +59,7 @@ func TestEveryKnownEventIsRecognized(t *testing.T) {
 		}
 		seen[event.EventType()] = true
 	}
-	equal(t, 45, len(seen))
+	equal(t, 46, len(seen))
 }
 
 func TestUnknownEventKeepsWhatItCan(t *testing.T) {
@@ -119,6 +119,8 @@ func TestConversationEventsCarryTheirDetails(t *testing.T) {
 	equal(t, botrunner.MissedClosed, single[*botrunner.ConnectionMissed](t).Reason)
 	equal(t, "", single[*botrunner.ConnectionMissed](t).ConnectionID)
 	equal(t, botrunner.AnswererNotChecked, single[*botrunner.ConnectionMade](t).Answerer)
+	equal(t, botrunner.ConnectCallConnected, single[*botrunner.ConnectCallFinished](t).Outcome)
+	equal(t, "00000000-0000-0000-0000-000000000003", single[*botrunner.ConnectCallFinished](t).ConnectionID)
 	equal(t, "supervisor", single[*botrunner.ListenerTriggered](t).Keyword)
 	equal(t, "hello", single[*botrunner.UtteranceTranslated](t).Translation)
 	equal(t, 23, single[*botrunner.MessageRecorded](t).Seconds)
@@ -180,6 +182,39 @@ func TestUnknownEnumValuesDoNotBreakParsing(t *testing.T) {
 		t.Fatalf("event is %T", event)
 	}
 	equal(t, botrunner.MissedUnknown, missed.Reason)
+}
+
+func TestAConnectCallOutcomeThisSDKDoesNotKnowIsNeverReadAsConnected(t *testing.T) {
+	event, err := botrunner.DecodeEvent([]byte(`{"type":"ConnectCallFinished","outcome":"SolarFlare"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	finished, ok := event.(*botrunner.ConnectCallFinished)
+	if !ok {
+		t.Fatalf("event is %T", event)
+	}
+	equal(t, botrunner.ConnectCallUnknown, finished.Outcome)
+	equal(t, "", finished.ConnectionID)
+
+	for body, want := range map[string]botrunner.ConnectCallOutcome{
+		`{"type":"ConnectCallFinished","outcome":0}`:              botrunner.ConnectCallUnknown,
+		`{"type":"ConnectCallFinished","outcome":1}`:              botrunner.ConnectCallConnected,
+		`{"type":"ConnectCallFinished","outcome":2}`:              botrunner.ConnectCallNoAnswer,
+		`{"type":"ConnectCallFinished","outcome":3}`:              botrunner.ConnectCallRefused,
+		`{"type":"ConnectCallFinished","outcome":4}`:              botrunner.ConnectCallUnavailable,
+		`{"type":"ConnectCallFinished","outcome":5}`:              botrunner.ConnectCallClosed,
+		`{"type":"ConnectCallFinished","outcome":6}`:              botrunner.ConnectCallNotFound,
+		`{"type":"ConnectCallFinished","outcome":7}`:              botrunner.ConnectCallCallerHungUp,
+		`{"type":"ConnectCallFinished","outcome":8}`:              botrunner.ConnectCallUnknown,
+		`{"type":"ConnectCallFinished","outcome":"callerhungup"}`: botrunner.ConnectCallCallerHungUp,
+		`{"type":"ConnectCallFinished"}`:                          botrunner.ConnectCallUnknown,
+	} {
+		event, err := botrunner.DecodeEvent([]byte(body))
+		if err != nil {
+			t.Fatalf("%s: %v", body, err)
+		}
+		equal(t, want, event.(*botrunner.ConnectCallFinished).Outcome)
+	}
 }
 
 func TestEventTypeIsFoundWhereverItIs(t *testing.T) {

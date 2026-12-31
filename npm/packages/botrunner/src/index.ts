@@ -1,5 +1,5 @@
 export type * from "./actions.js";
-export { ExpectedOutcome } from "./actions.js";
+export { ConnectCall, ExpectedOutcome } from "./actions.js";
 export {
   createBotRunner,
   type BotRunner,

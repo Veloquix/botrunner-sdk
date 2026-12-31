@@ -61,6 +61,7 @@ internal sealed class BotEventConverter : JsonConverter<BotEvent>
         ["ConnectionMade"] = typeof(ConnectionMade),
         ["ConnectionClosed"] = typeof(ConnectionClosed),
         ["ConnectionsJoined"] = typeof(ConnectionsJoined),
+        ["ConnectCallFinished"] = typeof(ConnectCallFinished),
         ["TransferStarted"] = typeof(TransferStarted),
         ["ListenerTriggered"] = typeof(ListenerTriggered),
         ["ListenerStopped"] = typeof(ListenerStopped),

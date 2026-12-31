@@ -46,10 +46,25 @@ app = bot.asgi(router)
 
 ```python
 conversation.say("hold", "Let me get someone for you.")
-conversation.dial_skill("find-agent", "reception")
+conversation.connect_call_to_skill("to-reception", "reception")
 ```
 
-Handle `ConnectionMade` to connect the caller to the agent. Handle `ConnectionMissed` to try another destination or take a message.
+BotRunner rings the skill's agents and locations, plays the caller a ring, and joins whoever answers. One `ConnectCallFinished` event follows, and its `outcome` says how it went: `CONNECTED`, `NO_ANSWER`, `REFUSED`, `UNAVAILABLE`, `CLOSED`, `NOT_FOUND` or `CALLER_HUNG_UP`. No `Ready` arrives while the phone rings, and after `CONNECTED` the next event is `ConversationEnded`, because either side hanging up ends the conversation.
+
+To reach one agent or one of the account's locations, name it instead of a skill. A phone number works the same way.
+
+```python
+conversation.connect_call("to-pat", ConnectCall.agent(agent_id))
+conversation.connect_call("to-downtown", ConnectCall.location(location_id))
+```
+
+A caller who hangs up while the phone rings stops the ring. To let it ring on and tell whoever answers, pass the words to say. `ConnectCallFinished` then arrives, as `CALLER_HUNG_UP`, only after they have heard them and been hung up on.
+
+```python
+conversation.connect_call_to_skill("to-reception", "reception", polite_hangup="Sorry, the caller hung up.")
+```
+
+`dial_skill` and `dial` followed by `connect` do the same work in three steps, for a bot that wants a queue, a word with the agent before the join, or its own rule for hang-ups. With those, handle `ConnectionMade` to connect the caller to the agent and `ConnectionMissed` to try another destination or take a message, and answer the `Ready` that arrives while the phone is still ringing with no actions.
 
 ## Language models
 

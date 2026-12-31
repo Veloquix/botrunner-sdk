@@ -7,6 +7,7 @@ import com.veloquix.botrunner.actions.AskQuestion;
 import com.veloquix.botrunner.actions.BackgroundListener;
 import com.veloquix.botrunner.actions.BotAction;
 import com.veloquix.botrunner.actions.Connect;
+import com.veloquix.botrunner.actions.ConnectCall;
 import com.veloquix.botrunner.actions.DialConnection;
 import com.veloquix.botrunner.actions.DialSkill;
 import com.veloquix.botrunner.actions.EndConversation;
@@ -448,6 +449,22 @@ public final class Conversation {
     /** Rings every available agent holding the named skill and takes the first to answer. */
     public DialSkill dialSkill(String name, String skillName) {
         return queue(new DialSkill(name).skillName(skillName));
+    }
+
+    /**
+     * Puts the caller through to whoever answers the named skill's ring, in one request. A single
+     * ConnectCallFinished event follows, saying how it went.
+     */
+    public ConnectCall connectCallToSkill(String name, String skillName) {
+        return queue(new ConnectCall(name).skillName(skillName));
+    }
+
+    /**
+     * The same to one destination: {@link ConnectCall#agent}, {@link ConnectCall#location}, or a phone
+     * number.
+     */
+    public ConnectCall connectCall(String name, String to) {
+        return queue(new ConnectCall(name).to(to));
     }
 
     /** Bridges the caller and the party the bot dialed so they can talk. */

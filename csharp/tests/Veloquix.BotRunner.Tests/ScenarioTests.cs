@@ -170,6 +170,10 @@ public class ScenarioTests
         conversation.StopListening("stop-listening", "listen");
         conversation.Dial("dial", "+15554440002", timeoutSeconds: 20, presentCallerNumber: true, detectAnsweringMachine: false);
         conversation.DialSkill("dial-skill", "reception", timeoutSeconds: 25, useQueue: true);
+        conversation.ConnectCallToSkill("connect-call", "sales");
+        conversation.ConnectCall("connect-call-agent", ConnectCall.Agent(Guid.Parse("00000000-0000-0000-0000-000000000080")),
+            politeHangup: "Sorry, the caller hung up.", timeoutSeconds: 20);
+        conversation.ConnectCall("connect-call-location", ConnectCall.Location(Guid.Parse("00000000-0000-0000-0000-000000000081")));
         conversation.Add(new OutboundDial { Name = "call-out", To = "+15551230001", From = "+15559870000", TimeoutSeconds = 15 });
         conversation.Connect("connect", CloseStrategy.KeepAliveForUser);
         conversation.ConnectWithTranslation("connect-translated", "es-MX");

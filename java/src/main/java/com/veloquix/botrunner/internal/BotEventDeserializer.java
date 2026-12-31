@@ -50,6 +50,7 @@ final class BotEventDeserializer extends JsonDeserializer<BotEvent> {
         register("ConnectionMade", ConnectionMade.class);
         register("ConnectionClosed", ConnectionClosed.class);
         register("ConnectionsJoined", ConnectionsJoined.class);
+        register("ConnectCallFinished", ConnectCallFinished.class);
         register("TransferStarted", TransferStarted.class);
         register("ListenerTriggered", ListenerTriggered.class);
         register("ListenerStopped", ListenerStopped.class);

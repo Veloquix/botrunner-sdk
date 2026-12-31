@@ -424,6 +424,32 @@ export class Conversation {
     return this.add({ type: "DialSkill", name, skillName, ...options });
   }
 
+  /**
+   * Puts the caller through to whoever answers the named skill's ring, in one request. A single
+   * ConnectCallFinished event follows, saying how it went. `options.politeHangup` is said to whoever
+   * answers once the caller has hung up; left unset, the ring stops instead.
+   */
+  connectCallToSkill(
+    name: string,
+    skillName: string,
+    options: { politeHangup?: string | undefined; timeoutSeconds?: number | undefined } = {},
+  ): this {
+    return this.add({ type: "ConnectCall", name, skillName, ...options });
+  }
+
+  /**
+   * The same to one destination: `ConnectCall.agent`, `ConnectCall.location`, or a phone number.
+   * `options.politeHangup` is said to whoever answers once the caller has hung up; left unset, the
+   * ring stops instead.
+   */
+  connectCall(
+    name: string,
+    to: string,
+    options: { politeHangup?: string | undefined; timeoutSeconds?: number | undefined } = {},
+  ): this {
+    return this.add({ type: "ConnectCall", name, to, ...options });
+  }
+
   /** Bridges the caller and the party the bot dialed so they can talk. */
   connect(name: string, options: { onHangup?: CloseStrategy | undefined } = {}): this {
     return this.add({ type: "Connect", name, ...options });

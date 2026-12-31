@@ -15,6 +15,7 @@ from veloquix_botrunner import (
     CloseChannel,
     CloseConnection,
     CloseStrategy,
+    ConnectCall,
     Conversation,
     Documentation,
     DocumentationFile,
@@ -248,6 +249,16 @@ def test_ready_every_action() -> None:
         "dial", "+15554440002", timeout_seconds=20, present_caller_number=True, detect_answering_machine=False
     )
     conversation.dial_skill("dial-skill", "reception", timeout_seconds=25, use_queue=True)
+    conversation.connect_call_to_skill("connect-call", "sales")
+    conversation.connect_call(
+        "connect-call-agent",
+        ConnectCall.agent(UUID("00000000-0000-0000-0000-000000000080")),
+        polite_hangup="Sorry, the caller hung up.",
+        timeout_seconds=20,
+    )
+    conversation.connect_call(
+        "connect-call-location", ConnectCall.location(UUID("00000000-0000-0000-0000-000000000081"))
+    )
     conversation.add(
         OutboundDial(name="call-out", to="+15551230001", from_number="+15559870000", timeout_seconds=15)
     )
