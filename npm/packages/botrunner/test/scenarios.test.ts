@@ -203,7 +203,6 @@ test("ready: every action", () => {
     updateEverySeconds: 30,
     offerCallback: true,
     closeStrategy: "KeepAlive",
-    callbackPrompts: { offer: "Want a callback in {minutes} minutes?" },
   });
   conversation.leaveQueue("leave-queue");
   conversation.requestCallback("callback", { number: "+15551230001" });

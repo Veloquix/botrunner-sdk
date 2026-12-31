@@ -7,7 +7,6 @@ from uuid import UUID
 
 from veloquix_botrunner import (
     BackgroundListener,
-    CallbackPrompts,
     CallReceived,
     ChannelType,
     Choice,
@@ -263,7 +262,6 @@ def test_ready_every_action() -> None:
             update_every_seconds=30,
             offer_callback=True,
             close_strategy=CloseStrategy.KEEP_ALIVE,
-            callback_prompts=CallbackPrompts(offer="Want a callback in {minutes} minutes?"),
         )
     )
     conversation.leave_queue("leave-queue")

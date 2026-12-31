@@ -206,12 +206,11 @@ func TestScenarioReadyEveryAction(t *testing.T) {
 	c.Add(&botrunner.CloseChannel{Name: "close-sms", Channel: botrunner.ChannelSMS})
 	c.Add(&botrunner.ClearAudio{Name: "clear"})
 	c.Add(&botrunner.EnterQueue{
-		Name:            "queue",
-		QueueID:         "00000000-0000-0000-0000-000000000080",
-		UpdateEvery:     botrunner.Ptr(30 * time.Second),
-		OfferCallback:   true,
-		CloseStrategy:   botrunner.CloseKeepAlive,
-		CallbackPrompts: &botrunner.CallbackPrompts{Offer: "Want a callback in {minutes} minutes?"},
+		Name:          "queue",
+		QueueID:       "00000000-0000-0000-0000-000000000080",
+		UpdateEvery:   botrunner.Ptr(30 * time.Second),
+		OfferCallback: true,
+		CloseStrategy: botrunner.CloseKeepAlive,
 	})
 	c.LeaveQueue("leave-queue")
 	c.Add(&botrunner.RequestCallback{Name: "callback", Number: "+15551230001"})

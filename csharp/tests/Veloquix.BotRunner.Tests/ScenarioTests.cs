@@ -182,8 +182,7 @@ public class ScenarioTests
             QueueId = Guid.Parse("00000000-0000-0000-0000-000000000080"),
             UpdateEverySeconds = 30,
             OfferCallback = true,
-            CloseStrategy = CloseStrategy.KeepAlive,
-            CallbackPrompts = new CallbackPrompts { Offer = "Want a callback in {minutes} minutes?" }
+            CloseStrategy = CloseStrategy.KeepAlive
         });
         conversation.LeaveQueue("leave-queue");
         conversation.RequestCallback("callback", "+15551230001");

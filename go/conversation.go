@@ -215,11 +215,12 @@ func (c *Conversation) SetTimeZone(timeZone string) {
 }
 
 // SaveCustomerHistory reports whether this conversation is remembered for the next time the
-// person gets in touch.
+// person gets in touch. Remembering is switched on for your application in the portal, and this
+// starts as that setting.
 func (c *Conversation) SaveCustomerHistory() bool { return c.flag(varSaveCustomerHistory) }
 
 // SetSaveCustomerHistory chooses whether this conversation is remembered for the next time the
-// person gets in touch.
+// person gets in touch. Giving it true when the application has remembering off does nothing.
 func (c *Conversation) SetSaveCustomerHistory(save bool) {
 	c.Variables.SetBool(varSaveCustomerHistory, save)
 }
@@ -236,17 +237,18 @@ func (c *Conversation) SetCustomerHistoryDetails(details string) {
 }
 
 // ParkConversation reports whether the conversation stays reachable for a while after it ends,
-// so the person can pick it back up by text, chat or email.
+// so the person can pick it back up by text, chat or email. Parking is switched on for your
+// application in the portal, and this starts as that setting.
 func (c *Conversation) ParkConversation() bool { return c.flag(varParkConversation) }
 
 // SetParkConversation chooses whether the conversation stays reachable for a while after it
-// ends.
+// ends. Giving it true when the application has parking off does nothing.
 func (c *Conversation) SetParkConversation(park bool) {
 	c.Variables.SetBool(varParkConversation, park)
 }
 
-// ParkingMinutes returns how many minutes a parked conversation stays reachable; zero means the
-// default of 15.
+// ParkingMinutes returns how many minutes a parked conversation stays reachable. It starts as
+// your application's window, set in the portal; zero means none was given.
 func (c *Conversation) ParkingMinutes() int {
 	if minutes, ok := c.Variables.Int(varParkingMinutes); ok && minutes > 0 {
 		return minutes
@@ -254,8 +256,8 @@ func (c *Conversation) ParkingMinutes() int {
 	return 0
 }
 
-// SetParkingMinutes sets how many minutes a parked conversation stays reachable; zero or less
-// goes back to the default.
+// SetParkingMinutes sets how many minutes a parked conversation stays reachable. More than the
+// application's window is put back to the application's; zero or less goes back to it too.
 func (c *Conversation) SetParkingMinutes(minutes int) {
 	if minutes > 0 {
 		c.Variables.SetInt(varParkingMinutes, minutes)

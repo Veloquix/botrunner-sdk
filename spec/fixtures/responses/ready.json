@@ -342,9 +342,6 @@
       "giveUpWhenNobodyOnShiftSeconds": 60,
       "closeStrategy": "KeepAlive",
       "offerCallback": true,
-      "callbackPrompts": {
-        "offer": "Want a callback in {minutes} minutes?"
-      },
       "name": "queue"
     },
     {

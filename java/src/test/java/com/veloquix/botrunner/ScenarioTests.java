@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.veloquix.botrunner.actions.BackgroundListener;
-import com.veloquix.botrunner.actions.CallbackPrompts;
 import com.veloquix.botrunner.actions.Choice;
 import com.veloquix.botrunner.actions.ClearAudio;
 import com.veloquix.botrunner.actions.CloseChannel;
@@ -196,8 +195,7 @@ class ScenarioTests {
         conversation.enterQueue("queue", UUID.fromString("00000000-0000-0000-0000-000000000080"))
                 .updateEvery(Duration.ofSeconds(30))
                 .offerCallback(true)
-                .closeStrategy(CloseStrategy.KEEP_ALIVE)
-                .callbackPrompts(new CallbackPrompts().offer("Want a callback in {minutes} minutes?"));
+                .closeStrategy(CloseStrategy.KEEP_ALIVE);
         conversation.leaveQueue("leave-queue");
         conversation.requestCallback("callback").number("+15551230001");
         conversation.transferToBot("transfer", UUID.fromString("00000000-0000-0000-0000-000000000061"))

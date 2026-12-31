@@ -792,32 +792,11 @@ export interface EnterQueue extends ActionBase {
   closeStrategy?: CloseStrategy | undefined;
   /**
    * Let BotRunner offer the caller a callback itself when the queue has one to offer, and handle the
-   * whole exchange. You then only hear about it through a QueueCallbackScheduled event.
+   * whole exchange. You then only hear about it through a QueueCallbackScheduled event. The words are
+   * the queue's own, written in the portal on the queue's Callback wording tab, or BotRunner's standard
+   * ones in the caller's language.
    */
   offerCallback?: boolean | undefined;
-  /** Rewords BotRunner's callback offer; only used with `offerCallback`. */
-  callbackPrompts?: CallbackPrompts | undefined;
-}
-
-/**
- * The wording of BotRunner's own callback offer. Members left out keep the defaults. `{minutes}` is
- * replaced with the estimated wait and `{number}` with the callback number.
- */
-export interface CallbackPrompts {
-  /** Asks whether the caller would like a callback. */
-  offer?: string | undefined;
-  /** Asks whether the number they are calling from is the right one. */
-  confirmNumber?: string | undefined;
-  /** Asks which number to call back. */
-  enterNumber?: string | undefined;
-  /** Said before hanging up once the callback is scheduled. */
-  scheduled?: string | undefined;
-  /** Said after a no or no usable answer. */
-  stayOnTheLine?: string | undefined;
-  /** Said when a callback turns out not to be available. */
-  unavailable?: string | undefined;
-  /** Said when the person answers the callback. */
-  connecting?: string | undefined;
 }
 
 /** Takes the caller out of the queue they are waiting in; a QueueLeft event follows. */

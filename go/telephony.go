@@ -363,10 +363,9 @@ type EnterQueue struct {
 	CloseStrategy CloseStrategy
 	// OfferCallback lets BotRunner offer the caller a callback itself when the queue has one to
 	// offer, and handle the whole exchange. You then only hear about it through a
-	// QueueCallbackScheduled event.
+	// QueueCallbackScheduled event. The words are the queue's own, written in the portal on the
+	// queue's Callback wording tab, or BotRunner's standard ones in the caller's language.
 	OfferCallback bool
-	// CallbackPrompts rewords BotRunner's callback offer; only used with OfferCallback.
-	CallbackPrompts *CallbackPrompts
 }
 
 // ActionName returns the action's name.
@@ -384,38 +383,17 @@ func (a *EnterQueue) MarshalJSON() ([]byte, error) {
 		giveUp = int(*a.GiveUpWhenNobodyOnShift / time.Second)
 	}
 	return json.Marshal(struct {
-		Type            string           `json:"type"`
-		QueueID         string           `json:"queueId"`
-		UpdateEvery     int              `json:"updateEverySeconds"`
-		GiveUp          int              `json:"giveUpWhenNobodyOnShiftSeconds"`
-		CloseStrategy   CloseStrategy    `json:"closeStrategy"`
-		OfferCallback   bool             `json:"offerCallback"`
-		CallbackPrompts *CallbackPrompts `json:"callbackPrompts,omitempty"`
-		Name            string           `json:"name,omitempty"`
+		Type          string        `json:"type"`
+		QueueID       string        `json:"queueId"`
+		UpdateEvery   int           `json:"updateEverySeconds"`
+		GiveUp        int           `json:"giveUpWhenNobodyOnShiftSeconds"`
+		CloseStrategy CloseStrategy `json:"closeStrategy"`
+		OfferCallback bool          `json:"offerCallback"`
+		Name          string        `json:"name,omitempty"`
 	}{
 		Type: "EnterQueue", QueueID: idOrZero(a.QueueID), UpdateEvery: updateEvery, GiveUp: giveUp,
-		CloseStrategy: a.CloseStrategy, OfferCallback: a.OfferCallback, CallbackPrompts: a.CallbackPrompts,
-		Name: a.Name,
+		CloseStrategy: a.CloseStrategy, OfferCallback: a.OfferCallback, Name: a.Name,
 	})
-}
-
-// CallbackPrompts is the wording of BotRunner's own callback offer. Empty members keep the
-// defaults. {minutes} is replaced with the estimated wait and {number} with the callback number.
-type CallbackPrompts struct {
-	// Offer asks whether the caller would like a callback.
-	Offer string `json:"offer,omitempty"`
-	// ConfirmNumber asks whether the number they are calling from is the right one.
-	ConfirmNumber string `json:"confirmNumber,omitempty"`
-	// EnterNumber asks which number to call back.
-	EnterNumber string `json:"enterNumber,omitempty"`
-	// Scheduled is said before hanging up once the callback is scheduled.
-	Scheduled string `json:"scheduled,omitempty"`
-	// StayOnTheLine is said after a no or no usable answer.
-	StayOnTheLine string `json:"stayOnTheLine,omitempty"`
-	// Unavailable is said when a callback turns out not to be available.
-	Unavailable string `json:"unavailable,omitempty"`
-	// Connecting is said when the person answers the callback.
-	Connecting string `json:"connecting,omitempty"`
 }
 
 // LeaveQueue takes the caller out of the queue they are waiting in; a QueueLeft event follows.

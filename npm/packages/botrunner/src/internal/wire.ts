@@ -250,7 +250,6 @@ export function actionToWire(action: BotAction): Wire {
         giveUpWhenNobodyOnShiftSeconds: action.giveUpWhenNobodyOnShiftSeconds ?? 60,
         closeStrategy: action.closeStrategy ?? "EndOnHangup",
         offerCallback: action.offerCallback ?? false,
-        callbackPrompts: action.callbackPrompts && { ...action.callbackPrompts },
         name: action.name,
       };
     case "LeaveQueue":

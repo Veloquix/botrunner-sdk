@@ -294,12 +294,18 @@ public final class Conversation {
         variables.set(WellKnown.TIME_ZONE, timeZone == null || timeZone.isBlank() ? null : timeZone.trim());
     }
 
-    /** Whether this conversation is remembered for the next time the person gets in touch. */
+    /**
+     * Whether this conversation is remembered for the next time the person gets in touch. Remembering is
+     * switched on for your application in the portal, and this starts as that setting.
+     */
     public boolean saveCustomerHistory() {
         return flag(WellKnown.SAVE_CUSTOMER_HISTORY);
     }
 
-    /** Sets whether this conversation is remembered for the next time the person gets in touch. */
+    /**
+     * Sets whether this conversation is remembered for the next time the person gets in touch. Giving it
+     * true when the application has remembering off does nothing.
+     */
     public void setSaveCustomerHistory(boolean save) {
         variables.set(WellKnown.SAVE_CUSTOMER_HISTORY, save);
     }
@@ -316,18 +322,25 @@ public final class Conversation {
 
     /**
      * Whether the conversation stays reachable for a while after it ends, so the person can pick it back
-     * up by text, chat or email.
+     * up by text, chat or email. Parking is switched on for your application in the portal, and this
+     * starts as that setting.
      */
     public boolean parkConversation() {
         return flag(WellKnown.PARK_CONVERSATION);
     }
 
-    /** Sets whether the conversation stays reachable for a while after it ends. */
+    /**
+     * Sets whether the conversation stays reachable for a while after it ends. Giving it true when the
+     * application has parking off does nothing.
+     */
     public void setParkConversation(boolean park) {
         variables.set(WellKnown.PARK_CONVERSATION, park);
     }
 
-    /** How many minutes a parked conversation stays reachable; null means the default of 15. */
+    /**
+     * How many minutes a parked conversation stays reachable. It starts as your application's window, set
+     * in the portal; a conversation can be given fewer, and more is put back to the application's.
+     */
     public Integer parkingMinutes() {
         int minutes = variables.getInt(WellKnown.PARKING_MINUTES).orElse(0);
         return minutes > 0 ? minutes : null;

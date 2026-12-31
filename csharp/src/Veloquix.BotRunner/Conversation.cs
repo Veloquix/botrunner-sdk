@@ -142,7 +142,11 @@ public sealed class Conversation
         set => Variables[WellKnown.TimeZone] = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
-    /// <summary>Whether this conversation is remembered for the next time the person gets in touch.</summary>
+    /// <summary>
+    /// Whether this conversation is remembered for the next time the person gets in touch. Remembering is
+    /// switched on for your application in the portal, and this starts as that setting. Set it to false to
+    /// leave this conversation out; setting it to true when the application has it off does nothing.
+    /// </summary>
     public bool SaveCustomerHistory
     {
         get => Flag(WellKnown.SaveCustomerHistory);
@@ -158,7 +162,9 @@ public sealed class Conversation
 
     /// <summary>
     /// Whether the conversation stays reachable for a while after it ends, so the person can pick it
-    /// back up by text, chat or email.
+    /// back up by text, chat or email. Parking is switched on for your application in the portal, and
+    /// this starts as that setting. Set it to false to let this conversation go; setting it to true when
+    /// the application has it off does nothing.
     /// </summary>
     public bool ParkConversation
     {
@@ -166,7 +172,11 @@ public sealed class Conversation
         set => Variables[WellKnown.ParkConversation] = value ? "true" : "false";
     }
 
-    /// <summary>How many minutes a parked conversation stays reachable; null means the default of 15.</summary>
+    /// <summary>
+    /// How many minutes a parked conversation stays reachable. It starts as your application's window,
+    /// set in the portal. Set fewer minutes to shorten it for this conversation; more than the
+    /// application's is put back to the application's.
+    /// </summary>
     public int? ParkingMinutes
     {
         get => int.TryParse(Variables[WellKnown.ParkingMinutes], NumberStyles.Integer, CultureInfo.InvariantCulture, out var minutes) && minutes > 0 ? minutes : null;

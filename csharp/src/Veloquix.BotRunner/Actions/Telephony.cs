@@ -196,33 +196,11 @@ public sealed class EnterQueue : BotAction
     public CloseStrategy CloseStrategy { get; set; } = CloseStrategy.EndOnHangup;
     /// <summary>
     /// Let BotRunner offer the caller a callback itself when the queue has one to offer, and handle the
-    /// whole exchange. You then only hear about it through a QueueCallbackScheduled event.
+    /// whole exchange. You then only hear about it through a QueueCallbackScheduled event. The words are
+    /// the queue's own, written in the portal on the queue's Callback wording tab, or BotRunner's standard
+    /// ones in the caller's language.
     /// </summary>
     public bool OfferCallback { get; set; }
-    /// <summary>Rewords BotRunner's callback offer; only used with <see cref="OfferCallback"/>.</summary>
-    public CallbackPrompts CallbackPrompts { get; set; }
-}
-
-/// <summary>
-/// The wording of BotRunner's own callback offer. Null members keep the defaults. <c>{minutes}</c> is
-/// replaced with the estimated wait and <c>{number}</c> with the callback number.
-/// </summary>
-public sealed class CallbackPrompts
-{
-    /// <summary>Asks whether the caller would like a callback.</summary>
-    public string Offer { get; set; }
-    /// <summary>Asks whether the number they are calling from is the right one.</summary>
-    public string ConfirmNumber { get; set; }
-    /// <summary>Asks which number to call back.</summary>
-    public string EnterNumber { get; set; }
-    /// <summary>Said before hanging up once the callback is scheduled.</summary>
-    public string Scheduled { get; set; }
-    /// <summary>Said after a no or no usable answer.</summary>
-    public string StayOnTheLine { get; set; }
-    /// <summary>Said when a callback turns out not to be available.</summary>
-    public string Unavailable { get; set; }
-    /// <summary>Said when the person answers the callback.</summary>
-    public string Connecting { get; set; }
 }
 
 /// <summary>Takes the caller out of the queue they are waiting in; a QueueLeft event follows.</summary>

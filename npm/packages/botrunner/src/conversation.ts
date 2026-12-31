@@ -218,7 +218,11 @@ export class Conversation {
     this.variables.set(WellKnown.timeZone, value?.trim() || undefined);
   }
 
-  /** Whether this conversation is remembered for the next time the person gets in touch. */
+  /**
+   * Whether this conversation is remembered for the next time the person gets in touch. Remembering is
+   * switched on for your application in the portal, and this starts as that setting. Set it to `false`
+   * to leave this conversation out; setting it to `true` when the application has it off does nothing.
+   */
   get saveCustomerHistory(): boolean {
     return this.flag(WellKnown.saveCustomerHistory);
   }
@@ -238,7 +242,9 @@ export class Conversation {
 
   /**
    * Whether the conversation stays reachable for a while after it ends, so the person can pick it
-   * back up by text, chat or email.
+   * back up by text, chat or email. Parking is switched on for your application in the portal, and
+   * this starts as that setting. Set it to `false` to let this conversation go; setting it to `true`
+   * when the application has it off does nothing.
    */
   get parkConversation(): boolean {
     return this.flag(WellKnown.parkConversation);
@@ -248,7 +254,11 @@ export class Conversation {
     this.variables.set(WellKnown.parkConversation, value ? "true" : "false");
   }
 
-  /** How many minutes a parked conversation stays reachable; `undefined` means the default of 15. */
+  /**
+   * How many minutes a parked conversation stays reachable. It starts as your application's window,
+   * set in the portal. Set fewer minutes to shorten it for this conversation; more than the
+   * application's is put back to the application's.
+   */
   get parkingMinutes(): number | undefined {
     const minutes = wholeNumber(this.variables.get(WellKnown.parkingMinutes));
     return minutes !== undefined && minutes > 0 ? minutes : undefined;

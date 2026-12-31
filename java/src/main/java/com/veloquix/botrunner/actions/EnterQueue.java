@@ -28,9 +28,6 @@ public final class EnterQueue extends BotAction {
     @JsonProperty("offerCallback")
     private boolean offerCallback;
 
-    @JsonProperty("callbackPrompts")
-    private CallbackPrompts callbackPrompts;
-
     /** Creates the enter queue from its name and queue id. */
     public EnterQueue(String name, UUID queueId) {
         super(name);
@@ -90,20 +87,11 @@ public final class EnterQueue extends BotAction {
     /**
      * Sets whether BotRunner offers the caller a callback itself when the queue has one to offer, and
      * handles the whole exchange; you then only hear about it through a QueueCallbackScheduled event.
+     * The words are the queue's own, written in the portal on the queue's Callback wording tab, or
+     * BotRunner's standard ones in the caller's language.
      */
     public EnterQueue offerCallback(boolean value) {
         this.offerCallback = value;
-        return this;
-    }
-
-    /** Returns the rewording of BotRunner's callback offer; only used when it makes the offer. */
-    public CallbackPrompts callbackPrompts() {
-        return callbackPrompts;
-    }
-
-    /** Sets the rewording of BotRunner's callback offer; only used when it makes the offer. */
-    public EnterQueue callbackPrompts(CallbackPrompts value) {
-        this.callbackPrompts = value;
         return this;
     }
 }

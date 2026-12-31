@@ -1066,27 +1066,6 @@ class TransferToBot(BotAction):
 
 
 @dataclass(slots=True, kw_only=True)
-class CallbackPrompts:
-    """The wording of BotRunner's own callback offer. Members left as None keep the defaults.
-
-    ``{minutes}`` is replaced with the estimated wait and ``{number}`` with the callback number.
-    ``offer`` asks whether the caller would like a callback, ``confirm_number`` whether the number they
-    are calling from is the right one, and ``enter_number`` which number to call back. ``scheduled`` is
-    said before hanging up once the callback is scheduled, ``stay_on_the_line`` after a no or no usable
-    answer, ``unavailable`` when a callback turns out not to be available, and ``connecting`` when the
-    person answers the callback.
-    """
-
-    offer: str | None = None
-    confirm_number: str | None = None
-    enter_number: str | None = None
-    scheduled: str | None = None
-    stay_on_the_line: str | None = None
-    unavailable: str | None = None
-    connecting: str | None = None
-
-
-@dataclass(slots=True, kw_only=True)
 class EnterQueue(BotAction):
     """Puts the caller in a call queue and holds them there.
 
@@ -1098,7 +1077,8 @@ class EnterQueue(BotAction):
     for that long. ``close_strategy`` is what happens when one side hangs up after the agent is
     connected. ``offer_callback`` lets BotRunner offer the caller a callback itself when the queue has
     one to offer, and handle the whole exchange; you then only hear about it through a
-    QueueCallbackScheduled event. ``callback_prompts`` rewords that offer.
+    QueueCallbackScheduled event. The words are the queue's own, written in the portal on the queue's
+    Callback wording tab, or BotRunner's standard ones in the caller's language.
     """
 
     _wire_type_: ClassVar[str] = "EnterQueue"
@@ -1108,7 +1088,6 @@ class EnterQueue(BotAction):
     give_up_when_nobody_on_shift_seconds: int = 60
     close_strategy: CloseStrategy = CloseStrategy.END_ON_HANGUP
     offer_callback: bool = False
-    callback_prompts: CallbackPrompts | None = None
 
 
 @dataclass(slots=True, kw_only=True)

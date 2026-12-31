@@ -274,7 +274,12 @@ class Conversation:
 
     @property
     def save_customer_history(self) -> bool:
-        """Whether this conversation is remembered for the next time the person gets in touch."""
+        """Whether this conversation is remembered for the next time the person gets in touch.
+
+        Remembering is switched on for your application in the portal, and this starts as that setting.
+        Set it to False to leave this conversation out; setting it to True when the application has it
+        off does nothing.
+        """
         return self._variables.get_bool(_well_known.SAVE_CUSTOMER_HISTORY)
 
     @save_customer_history.setter
@@ -294,7 +299,9 @@ class Conversation:
     def park_conversation(self) -> bool:
         """Whether the conversation stays reachable for a while after it ends.
 
-        While it does, the person can pick it back up by text, chat or email.
+        While it does, the person can pick it back up by text, chat or email. Parking is switched on for
+        your application in the portal, and this starts as that setting. Set it to False to let this
+        conversation go; setting it to True when the application has it off does nothing.
         """
         return self._variables.get_bool(_well_known.PARK_CONVERSATION)
 
@@ -304,7 +311,11 @@ class Conversation:
 
     @property
     def parking_minutes(self) -> int | None:
-        """How many minutes a parked conversation stays reachable; None means the default of 15."""
+        """How many minutes a parked conversation stays reachable.
+
+        It starts as your application's window, set in the portal. Set fewer minutes to shorten it for
+        this conversation; more than the application's is put back to the application's.
+        """
         minutes = self._variables.get_int(_well_known.PARKING_MINUTES)
         return minutes if minutes > 0 else None
 
